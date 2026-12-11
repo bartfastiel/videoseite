@@ -323,7 +323,7 @@ def main() -> None:
     gemeinsam.utf8_konsole()
     projekt = gemeinsam.projekt()
     namen = gemeinsam.argumente() or [k.name for k in projekt.alle_kapitel()]
-    stimme = stimme_laden(projekt)
+    stimme = stimme_laden(projekt, gemeinsam.option("stimme"))
     for name in namen:
         zeiten = vertone_kapitel(projekt.finde_kapitel(name), stimme)
         print(f"   {zeiten['kapitel']}: {zeiten['dauer']:.1f} s, {len(zeiten['saetze'])} Sätze ({stimme.kennung})")

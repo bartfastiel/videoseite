@@ -4,6 +4,7 @@
     python werkzeuge/baue.py                             Vorschau aller Kapitel und Gesamtvorschau
     python werkzeuge/baue.py --final                     alle Kapitel in voller Größe ([video] final, z. B. 4K) und Gesamtvideo
     --neu                                                auch unveränderte Kapitel neu bauen
+    --stimme eigene|piper|elevenlabs|ton|auto            Stimme nur für diesen Lauf (sonst [stimme] art in projekt.toml)
 
 Ein Kapitel wird nur neu gerendert, wenn sich etwas geändert hat, das in sein Bild oder seinen Ton eingeht
 (Kapitelordner, grafik/, material/, Ton, Fakten, Schalter, Bildfolgen, Renderer). Sonst bleibt das fertige Teil
@@ -162,7 +163,8 @@ def main() -> None:
     kapitel = [projekt.finde_kapitel(a) for a in argumente] or projekt.alle_kapitel()
 
     print(f"== Ton ({len(kapitel)} Kapitel)")
-    gemeinsam.lauf(gemeinsam.tts_python(), gemeinsam.WERKZEUGE / "tts.py", "--projekt", projekt.ordner,
+    stimme = ["--stimme", gemeinsam.option("stimme")] if gemeinsam.option("stimme") else []
+    gemeinsam.lauf(gemeinsam.tts_python(), gemeinsam.WERKZEUGE / "tts.py", "--projekt", projekt.ordner, *stimme,
                    *[k.name for k in kapitel])
     ordner = projekt.ausgabe / ("final" if final else "vorschau")
     teile = [(*baue_kapitel(k, format_, final, ordner), k) for k in kapitel]

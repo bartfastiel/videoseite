@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Selbst einsprechen – Videoseite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  :root { --grund: #121417; --flaeche: #1c1f24; --linie: #2c3038; --text: #f2f3f5; --leise: #8b929c;
+          --gruen: #3fb27f; --gelb: #e0b23c; --rot: #e5484d; --akzent: #4c8dff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--grund); color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif;
+         display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; gap: 24px; align-items: center; padding: 10px 18px;
+           border-bottom: 1px solid var(--linie); background: var(--flaeche); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header h1 small { color: var(--leise); font-weight: 400; }
+  details { font-size: 13px; color: var(--leise); flex: 1; min-width: 320px; }
+  details summary { cursor: pointer; color: var(--text); }
+  details ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  details li::before { content: "· "; }
+  .mikro { display: flex; gap: 10px; align-items: center; }
+  select, button { background: var(--grund); color: var(--text); border: 1px solid var(--linie); border-radius: 6px;
+                   padding: 6px 10px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--akzent); }
+  button:disabled { opacity: .4; cursor: default; }
+  .pegel { position: relative; width: 220px; height: 12px; border-radius: 3px; overflow: hidden;
+           background: linear-gradient(90deg, #1f3b2f 0 70%, #4a3f1f 70% 88%, #4a2023 88%); }
+  .pegel i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--gruen) 0 70%, var(--gelb) 70% 88%, var(--rot) 88%);
+             background-size: 220px 100%; }
+  .pegel b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); left: 0; }
+  nav { overflow-y: auto; border-right: 1px solid var(--linie); padding: 10px 0; }
+  nav .gesamt { padding: 4px 16px 10px; color: var(--leise); font-size: 13px; }
+  nav button { display: flex; width: 100%; justify-content: space-between; border: 0; border-radius: 0;
+               background: none; padding: 8px 16px; text-align: left; }
+  nav button.aktiv { background: var(--flaeche); box-shadow: inset 3px 0 var(--akzent); }
+  nav button span:last-child { color: var(--leise); font-variant-numeric: tabular-nums; }
+  nav button.fertig span:last-child { color: var(--gruen); }
+  main { display: flex; flex-direction: column; padding: 20px 40px; overflow: hidden; }
+  .kopf { display: flex; gap: 18px; color: var(--leise); font-size: 14px; align-items: baseline; }
+  .kopf strong { color: var(--text); font-size: 18px; }
+  .kopf .ok { color: var(--gruen); } .kopf .warnung { color: var(--gelb); } .kopf .rot { color: var(--rot); }
+  nav .saetze { padding: 0 0 6px; }
+  nav .saetze button { padding: 4px 16px 4px 28px; font-size: 13px; color: var(--leise); gap: 8px; }
+  nav .saetze button span:last-child { white-space: nowrap; }
+  nav .saetze button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav .saetze button.aktiv { color: var(--text); background: #23272e; box-shadow: inset 3px 0 var(--gelb); }
+  nav .saetze button .ok { color: var(--gruen); } nav .saetze button .warnung { color: var(--gelb); }
+  nav .saetze button .rot { color: var(--rot); }
+  .nachbar[data-ziel] { cursor: pointer; border-radius: 8px; padding: 4px 10px; }
+  .nachbar[data-ziel]:hover { background: var(--flaeche); color: var(--text); }
+  nav button small { color: var(--leise); margin-left: 6px; font-size: 12px; }
+  nav button small.warnung { color: var(--gelb); } nav button small.rot { color: var(--rot); }
+  .buehne { flex: 1; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 18px;
+            text-align: center; min-height: 0; overflow-y: auto; padding: 8px 0; }
+  .buehne > * { flex-shrink: 0; }
+  .hinweis { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--akzent); margin-bottom: -10px; }
+  .nachbar::before { content: attr(data-rolle); display: block; font-size: 11px; letter-spacing: .08em;
+                     text-transform: uppercase; color: #5d636c; font-style: normal; }
+  .nachbar { font-style: italic; color: var(--leise); font-size: clamp(15px, 2.2vh, 20px); max-width: 48ch; opacity: .75; min-height: 1.5em; }
+  .nachbar.erledigt::before { content: attr(data-rolle) "  ✓ aufgenommen"; }
+  #satz { font-size: clamp(22px, min(2.6vw, 3.9vh), 44px); line-height: 1.35; max-width: 30ch; font-weight: 500;
+          padding: 24px 32px; border-radius: 14px; border: 2px solid var(--linie); background: var(--flaeche); }
+  .editor { display: none; width: min(60ch, 100%); flex-direction: column; gap: 8px; }
+  .editor textarea { width: 100%; min-height: 6em; background: var(--grund); color: var(--text); border: 1px solid var(--akzent);
+                     border-radius: 8px; padding: 10px 12px; font: 20px/1.4 system-ui, "Segoe UI", sans-serif; resize: vertical; }
+  .editor .zeile { display: flex; gap: 10px; justify-content: flex-end; align-items: center; color: var(--leise); font-size: 13px; }
+  body.bearbeitet-text .editor.text, body.schreibt-notiz .editor.notiz { display: flex; }
+  body.bearbeitet-text #satz { display: none; }
+  body.nimmt-auf #satz { border-color: var(--rot); background: #2a1517; }
+  body.wartet #satz { border-color: var(--gelb); background: #2a2413; }
+  .los { display: none; font-size: 22px; font-weight: 700; letter-spacing: .06em; padding: 6px 22px; border-radius: 999px; }
+  body.wartet .los.warten { display: block; color: #1a1406; background: var(--gelb); }
+  body.bereit .los.jetzt { display: block; color: #06140d; background: var(--gruen); animation: puls 0.8s ease-in-out infinite alternate; }
+  @keyframes puls { from { transform: scale(1); } to { transform: scale(1.08); } }
+  body.wartet .hinweis, body.bereit .hinweis { display: none; }
+  nav { display: flex; flex-direction: column; }
+  #kapitelliste { flex: 1; }
+  .gesamtvideo { border-top: 1px solid var(--linie); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px;
+                 font-size: 13px; color: var(--leise); }
+  .gesamtvideo button { width: 100%; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center;
+             flex-direction: column; gap: 10px; z-index: 10; }
+  .overlay.offen { display: flex; }
+  .overlay video { width: min(92vw, 160vh); max-height: 86vh; background: #000; border-radius: 8px; }
+  body.spielt #satz { border-color: var(--akzent); }
+  .unten { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px;
+           border-top: 1px solid var(--linie); }
+  .zustand { font-size: 16px; min-height: 1.5em; }
+  .zustand.ok { color: var(--gruen); } .zustand.warnung { color: var(--gelb); } .zustand.rot { color: var(--rot); }
+  .knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .knoepfe button { padding: 9px 16px; }
+  #aufnahme-knopf { background: #3a1a1c; border-color: var(--rot); }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--linie); border-radius: 4px; padding: 1px 5px;
+        background: var(--flaeche); color: var(--leise); }
+  .video { display: flex; justify-content: center; flex-shrink: 0; padding-top: 10px; }
+  #video { height: 26vh; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+  #satz .w { transition: color .12s; }
+  body.karaoke #satz .w { color: #5d636c; }
+  body.karaoke #satz .w.gelesen { color: var(--text); }
+  body.karaoke #satz .w.jetzt { color: var(--gelb); text-decoration: underline 3px; text-underline-offset: 8px; }
+  .takt { width: min(30ch, 100%); height: 4px; border-radius: 2px; background: var(--linie); overflow: hidden;
+          visibility: hidden; margin-top: -8px; }
+  body.karaoke .takt { visibility: visible; }
+  .takt i { display: block; height: 100%; width: 0; background: var(--gelb); }
+  .tasten { text-align: center; color: var(--leise); font-size: 13px; padding-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Selbst einsprechen <small id="projekttitel"></small></h1>
+  <details open>
+    <summary>Sprechhinweise</summary>
+    <ul>
+      <li>Ruhig und deutlich, etwas langsamer als im Gespräch</li>
+      <li>Vor jedem Satz kurz Luft holen, danach einen Moment still bleiben</li>
+      <li>Raum ohne Hall (Vorhänge, Teppich), Fenster zu, Lüfter aus</li>
+      <li>20–30 cm vom Mikrofon, immer gleicher Abstand, leicht seitlich</li>
+      <li>Pegel grün bis gelb, nie rot</li>
+      <li>Versprochen? Einfach neu aufnehmen, die alte Aufnahme bleibt als Sicherung</li>
+    </ul>
+  </details>
+  <div class="mikro">
+    <select id="mikrofon" title="Mikrofon"><option value="">Mikrofon …</option></select>
+    <button id="mikro-an">Mikrofon einschalten</button>
+    <div class="pegel" title="Pegel"><i id="pegel"></i><b id="spitze"></b></div>
+  </div>
+</header>
+<nav>
+  <div class="gesamt" id="gesamt">lädt …</div>
+  <div id="kapitelliste"></div>
+  <div class="gesamtvideo">
+    <button id="schnell">⚡ Schnellvorschau (sofort, ohne Bauen)</button>
+    <button id="gesamt-bauen">🎬 Gesamtvideo bauen</button>
+    <button id="bau-abbrechen" style="display:none;border-color:#5a2a2d">■ Bauen abbrechen</button>
+    <button id="gesamt-ansehen" disabled>▶ Gesamtvideo ansehen</button>
+    <div id="gesamt-stand">Eigene Aufnahmen, wo vorhanden, sonst die Ersatzstimme.</div>
+    <button id="alles-loeschen" style="margin-top:8px;border-color:#5a2a2d;color:#e8a0a3">🗑 Alle Aufnahmen löschen …</button>
+  </div>
+</nav>
+<div class="overlay" id="overlay">
+  <div id="schnell-titel" style="color:var(--leise)"></div>
+  <video id="gesamt-video" controls preload="metadata"></video>
+  <div id="schnell-text" style="max-width:70ch;text-align:center;font-size:18px;min-height:2.8em"></div>
+  <div style="display:flex;gap:10px"><button id="schnell-pause" style="display:none">⏸ Pause (Leertaste)</button>
+  <button id="overlay-zu">Schließen (Esc)</button></div>
+</div>
+<main>
+  <div class="kopf">
+    <strong id="kapiteltitel"></strong>
+    <span id="position"></span>
+    <span id="bild"></span>
+    <span id="laenge" title="Länge deiner Aufnahme, so wie sie ins Video kommt, verglichen mit dem Original (Ersatzstimme)"></span>
+  </div>
+  <div class="video"><video id="video" muted playsinline preload="auto"></video></div>
+  <div class="buehne">
+    <div class="nachbar" id="vorher" data-rolle="davor – nicht sprechen"></div>
+    <div class="hinweis">Nur diesen Satz sprechen</div>
+    <div class="los warten">Gleich … noch nicht sprechen</div>
+    <div class="los jetzt">Jetzt sprechen</div>
+    <div id="satz">lädt …</div>
+    <div class="editor text">
+      <textarea id="text-feld" spellcheck="true" lang="de"></textarea>
+      <div class="zeile">Speichern ändert kapitel.toml; Original und Video werden im Hintergrund neu gebaut.
+        <button id="text-abbrechen">Abbrechen (Esc)</button><button id="text-speichern">Speichern (Strg+Enter)</button></div>
+    </div>
+    <div class="takt" title="Lesetempo des Originals"><i id="takt"></i></div>
+    <div class="nachbar" id="nachher" data-rolle="danach – nicht sprechen"></div>
+    <div class="editor notiz">
+      <textarea id="notiz-feld" placeholder="Anmerkung zu diesem Satz für Claude (z. B. „klingt gestelzt“, „Zahl prüfen“, Vorschlag …)"></textarea>
+      <div class="zeile">Landet in text-anmerkungen.md.
+        <button id="notiz-abbrechen">Abbrechen (Esc)</button><button id="notiz-speichern">Speichern (Strg+Enter)</button></div>
+    </div>
+  </div>
+  <div class="unten">
+    <div class="zustand" id="zustand"></div>
+    <div class="knoepfe">
+      <button id="aufnahme-knopf">● Aufnehmen</button>
+      <button id="original" title="Ersatzstimme im Lesetempo des Videos">▶ Original</button>
+      <button id="abspielen">▶ Abspielen</button>
+      <button id="bearbeitet">▶ Wie im Video</button>
+      <button id="letzter">↺ Letzten Satz wiederholen</button>
+      <button id="kapitel-anhoeren">▶ Kapitel anhören</button>
+      <button id="text-aendern">✎ Text ändern</button>
+      <button id="notiz">💬 Anmerkung</button>
+    </div>
+  </div>
+  <div class="tasten">
+    <kbd>Leertaste</kbd> Aufnahme starten/stoppen ·
+    <kbd>←</kbd> <kbd>→</kbd> voriger/nächster Satz ·
+    <kbd>O</kbd> Original · <kbd>P</kbd> abspielen · <kbd>B</kbd> wie im Video ·
+    <kbd>R</kbd> zurück zum letzten Satz ·
+    <kbd>K</kbd> Kapitel anhören · <kbd>E</kbd> Text ändern · <kbd>N</kbd> Anmerkung ·
+    <kbd>Esc</kbd> Wiedergabe stoppen · gleiche Taste noch einmal: Pause/weiter
+  </div>
+</main>
+
+<script>
+"use strict";
+// Teleprompter recorder. Records raw PCM via an AudioWorklet (no MediaRecorder, so no lossy codec),
+// encodes 48 kHz mono 16-bit WAV in the browser and PUTs it to /aufnahme/<key>.
+const RATE = 48000;
+const KLICK_ANFANG = 0.15, KLICK_ENDE = 0.12; // seconds cut off at both ends of the take (key or mouse click)
+const VERZOEGERUNG = 1.0;                     // recording starts this long after the click, so the click is not in it
+const MINDESTDAUER = 0.6;                      // shorter takes are treated as accidental key presses
+const $ = (id) => document.getElementById(id);
+
+let daten = null;           // { kapitel: [...], pause_zwischen_saetzen }
+let k = 0, s = 0;           // current chapter / sentence index
+let letzterTake = null;     // sentence key of the last take, for "R"
+let kontext = null, strom = null, worklet = null, workletGeladen = false;
+let aufnahme = null;        // { teile: Float32Array[], start: ms } while recording
+let pegelSpitze = 0, haltSpitze = 0, haltZeit = 0, takeSpitze = 0;
+let wiedergabe = null;      // { stop() } while playing
+let karaoke = null;         // { start: ms, dauer: s } while the pace highlight runs
+let woerter = [], grenzen = [];  // word spans of the sentence and their cumulative share (0..1) of the reading time
+let videoKapitel = null, videoEnde = null;
+const VORLAUF = 0.3;        // seconds between the start of recording and the first highlighted word (time to breathe in)
+
+const aktuellerSatz = () => daten.kapitel[k].saetze[s];
+const sek = (x) => x.toFixed(1).replace(".", ",") + " s";
+const minuten = (x) => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, "0")}`;
+// How a take compares with the generated original: within 15 % is fine, up to 35 % worth a look, beyond that the
+// scene gets noticeably longer or shorter (graphics stretch along, real-time 3D clips do not).
+function abweichung(satz, dauer = satz.eigene_dauer) {
+  if (!dauer || !satz.original_dauer) return null;
+  const prozent = (dauer / satz.original_dauer - 1) * 100;
+  const art = Math.abs(prozent) <= 15 ? "ok" : Math.abs(prozent) <= 35 ? "warnung" : "rot";
+  return { prozent, differenz: dauer - satz.original_dauer, art,
+           text: `${sek(dauer)} · Original ${sek(satz.original_dauer)} · ${prozent >= 0 ? "+" : ""}${Math.round(prozent)} %` };
+}
+function kapitelDifferenz(kap) {
+  return kap.saetze.reduce((n, x) => n + (abweichung(x)?.differenz || 0), 0);
+}
+const alleSaetze = () => daten.kapitel.flatMap((kap, ki) => kap.saetze.map((satz, si) => ({ ki, si, satz })));
+
+function zustand(text, art = "") { const z = $("zustand"); z.textContent = text; z.className = "zustand " + art; }
+
+async function ladeDaten(behalten = true) {
+  const merken = behalten && daten ? aktuellerSatz().schluessel : null;
+  daten = await (await fetch("/api/kapitel")).json();
+  $("projekttitel").textContent = daten.titel ? `· ${daten.titel}` : "";
+  const treffer = merken && alleSaetze().find((x) => x.satz.schluessel === merken);
+  if (treffer) { k = treffer.ki; s = treffer.si; }
+  else if (!behalten || !daten.kapitel[k]?.saetze[s]) springeZuOffenem(-1, true);
+  zeige();
+}
+
+function springeZuOffenem(abIndex, vonVorn = false) {
+  // Next sentence without a take after the given global index, wrapping around once.
+  const liste = alleSaetze();
+  const start = vonVorn ? -1 : abIndex;
+  for (let i = 1; i <= liste.length; i++) {
+    const x = liste[(start + i + liste.length) % liste.length];
+    if (!x.satz.aufgenommen) { k = x.ki; s = x.si; return true; }
+  }
+  if (vonVorn) { k = 0; s = 0; }
+  return false;
+}
+
+function globalerIndex() { return alleSaetze().findIndex((x) => x.ki === k && x.si === s); }
+
+function zeige() {
+  const kap = daten.kapitel[k], satz = aktuellerSatz();
+  const fertig = alleSaetze().filter((x) => x.satz.aufgenommen).length;
+  const original = daten.kapitel.reduce((n, kp) => n + (kp.dauer_original || 0), 0);
+  const mitDir = original + daten.kapitel.reduce((n, kp) => n + kapitelDifferenz(kp), 0);
+  $("gesamt").textContent = `${fertig} von ${alleSaetze().length} Sätzen aufgenommen · Video ca. ${minuten(mitDir)} `
+                          + `(mit Ersatzstimme ${minuten(original)})`;
+  $("kapitelliste").replaceChildren(...daten.kapitel.map((kp, i) => {
+    const b = document.createElement("button");
+    const n = kp.saetze.filter((x) => x.aufgenommen).length;
+    b.className = (i === k ? "aktiv " : "") + (n === kp.saetze.length ? "fertig" : "");
+    const d = kapitelDifferenz(kp), dArt = Math.abs(d) > 5 ? "rot" : Math.abs(d) > 2 ? "warnung" : "";
+    b.innerHTML = `<span></span><span>${n ? `<small class="${dArt}">${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(0)} s</small> ` : ""}${n} / ${kp.saetze.length}</span>`;
+    b.firstChild.textContent = (/^\d+/.exec(kp.name)?.[0] ?? kp.name) + " · " + kp.titel;
+    b.onclick = () => { if (aufnahme || editor) return; k = i; s = 0; stoppeWiedergabe(); zeige(); };
+    if (i !== k) return b;
+    // The active chapter unfolds into its sentences: click one to view, listen or record it.
+    const liste = document.createElement("div"); liste.className = "saetze";
+    kp.saetze.forEach((x, si) => {
+      const z = document.createElement("button");
+      z.className = si === s ? "aktiv" : "";
+      const a = abweichung(x);
+      z.innerHTML = `<span></span><span class="${a ? a.art : ""}">${x.aufgenommen ? (a ? (a.prozent >= 0 ? "+" : "") + Math.round(a.prozent) + " %" : "✓") : "○"}</span>`;
+      z.firstChild.textContent = `${si + 1}. ${x.text}`;
+      z.title = x.text;
+      z.onclick = () => gehe(i, si);
+      liste.append(z);
+    });
+    const huelle = document.createElement("div"); huelle.append(b, liste);
+    return huelle;
+  }));
+  $("kapiteltitel").textContent = kap.titel;
+  $("position").textContent = `Satz ${s + 1} von ${kap.saetze.length}`;
+  $("bild").textContent = `Bild: ${satz.bild}`;
+  const a = abweichung(satz);
+  $("laenge").textContent = a ? `Länge: ${a.text}` : satz.original_dauer ? `Original ${sek(satz.original_dauer)}` : "";
+  $("laenge").className = a ? a.art : "";
+  zeigeSatz(satz.text);
+  zeigeVideo();
+  const vor = kap.saetze[s - 1], nach = kap.saetze[s + 1];
+  $("vorher").textContent = vor ? vor.text : "– Kapitelanfang –";
+  $("vorher").className = "nachbar" + (vor?.aufgenommen ? " erledigt" : "");
+  $("vorher").toggleAttribute("data-ziel", !!vor); $("vorher").title = vor ? "Klick: zu diesem Satz" : "";
+  $("nachher").textContent = nach ? nach.text : "– Kapitelende –";
+  $("nachher").className = "nachbar" + (nach?.aufgenommen ? " erledigt" : "");
+  $("nachher").toggleAttribute("data-ziel", !!nach); $("nachher").title = nach ? "Klick: zu diesem Satz" : "";
+  if (!aufnahme && !wiedergabe) zustand(satz.aufgenommen ? "✓ aufgenommen – Leertaste nimmt neu auf" : "noch nicht aufgenommen",
+                                         satz.aufgenommen ? "ok" : "");
+  $("abspielen").disabled = $("bearbeitet").disabled = !satz.aufgenommen;
+  $("original").disabled = !satz.original_dauer;
+  knoepfeBeschriften();
+  zeigeGesamt();
+  if (kap.baut && !aufnahme && !wiedergabe) zustand("Kapitel wird nach der Textänderung neu gebaut … (Original und Video folgen)", "warnung");
+  $("letzter").disabled = !letzterTake;
+  $("kapitel-anhoeren").disabled = !kap.saetze.some((x) => x.aufgenommen);
+  $("aufnahme-knopf").textContent = aufnahme ? "■ Stopp" : "● Aufnehmen";
+}
+
+// ---- karaoke and video ----------------------------------------------------------------------------------
+function zeigeSatz(text) {
+  // Each word gets a share of the reading time by its length; punctuation adds a little pause.
+  const teile = text.split(/(\s+)/).filter((x) => x.length);
+  const satzEl = $("satz"); satzEl.replaceChildren();
+  woerter = []; const gewichte = [];
+  for (const teil of teile) {
+    if (/^\s+$/.test(teil)) { satzEl.append(teil); continue; }
+    const span = document.createElement("span"); span.className = "w"; span.textContent = teil;
+    satzEl.append(span); woerter.push(span);
+    gewichte.push(teil.length + 1 + (/[.!?:]$/.test(teil) ? 6 : /[,;–]$/.test(teil) ? 3 : 0));
+  }
+  const summe = gewichte.reduce((a, b) => a + b, 0) || 1;
+  let lauf = 0; grenzen = gewichte.map((g) => (lauf += g) / summe);
+}
+
+function karaokeStart(dauer, vorlauf = 0) {
+  karaoke = { start: performance.now() + vorlauf * 1000, dauer };
+  document.body.classList.add("karaoke");
+}
+
+function karaokeStop() {
+  karaoke = null;
+  document.body.classList.remove("karaoke");
+  woerter.forEach((w) => w.classList.remove("gelesen", "jetzt"));
+  $("takt").style.width = "0";
+}
+
+function karaokeZeichnen() {
+  if (!karaoke) return;
+  const jetztMs = karaoke.pausiertBei ?? performance.now();
+  const anteil = Math.max(0, (jetztMs - karaoke.start) / 1000 / karaoke.dauer);
+  const jetzt = anteil >= 1 ? -1 : grenzen.findIndex((g) => anteil < g);
+  woerter.forEach((w, i) => {
+    w.classList.toggle("gelesen", anteil >= 1 || i < jetzt);
+    w.classList.toggle("jetzt", i === jetzt && anteil > 0);
+  });
+  $("takt").style.width = Math.min(100, anteil * 100) + "%";
+}
+
+function zeigeVideo() {
+  // Idle: the chapter preview stands on the first frame of the current sentence.
+  const kap = daten.kapitel[k], v = $("video");
+  if (!kap.video) { v.removeAttribute("src"); videoKapitel = null; return; }
+  if (videoKapitel !== kap.name) { v.src = kap.video; videoKapitel = kap.name; }
+  if (aufnahme || wiedergabe) return;
+  v.pause(); videoEnde = null;
+  const start = aktuellerSatz().video_start;
+  if (start != null) v.currentTime = start + 0.05;
+}
+
+function videoAb(mitTon = false, verzoegerung = 0, dauer = null) {
+  const v = $("video"), satz = aktuellerSatz();
+  if (!daten.kapitel[k].video || satz.video_start == null) return;
+  v.currentTime = satz.video_start; v.muted = !mitTon;
+  videoEnde = satz.video_start + (dauer || satz.original_dauer || 6) + 0.3;
+  setTimeout(() => { if (aufnahme || wiedergabe) v.play().catch(() => {}); }, verzoegerung * 1000);
+}
+
+$("video").addEventListener("timeupdate", () => {
+  const v = $("video");
+  if (videoEnde != null && v.currentTime >= videoEnde) { v.pause(); videoEnde = null; }
+});
+
+const KNOEPFE = { original: ["original", "Original"], aufnahme: ["abspielen", "Abspielen"],
+                  bearbeitet: ["bearbeitet", "Wie im Video"] };
+
+function knoepfeBeschriften() {
+  for (const [art, [id, name]] of Object.entries(KNOEPFE)) {
+    const laeuft = wiedergabe?.art === art && !wiedergabe.pausiert;
+    $(id).textContent = `${laeuft ? "⏸" : "▶"} ${name}`;
+  }
+  $("kapitel-anhoeren").textContent = wiedergabe?.art === "kapitel" ? "■ Kapitel stoppen" : "▶ Kapitel anhören";
+}
+
+function abspielen(art) {
+  // Every playback runs with the video (muted) and the karaoke highlight; same button again: pause/resume.
+  if (aufnahme) return;
+  const satz = aktuellerSatz();
+  if (wiedergabe?.art === art) return wiedergabe.pausiert ? wiedergabe.weiter() : wiedergabe.pause();
+  if (art === "original" ? !satz.original_dauer : !satz.aufgenommen) return;
+  stoppeWiedergabe();
+  const pfad = { original: "/original", aufnahme: "/aufnahme", bearbeitet: "/bearbeitet" }[art];
+  const audio = new Audio(`${pfad}/${satz.schluessel}.wav?t=${Date.now()}`), v = $("video");
+  let gestartet = false;
+  wiedergabe = {
+    art, pausiert: false,
+    stop: () => { audio.pause(); karaokeStop(); v.pause(); },
+    pause: () => { audio.pause(); v.pause(); if (karaoke) karaoke.pausiertBei = performance.now();
+                   wiedergabe.pausiert = true; zustand("⏸ pausiert – gleiche Taste: weiter", "warnung"); knoepfeBeschriften(); },
+    weiter: () => { if (karaoke?.pausiertBei) { karaoke.start += performance.now() - karaoke.pausiertBei; karaoke.pausiertBei = null; }
+                    wiedergabe.pausiert = false; audio.play(); if (videoEnde != null) v.play().catch(() => {});
+                    zustand(titel, "ok"); knoepfeBeschriften(); },
+  };
+  const titel = { original: "▶ Original (Ersatzstimme)", aufnahme: "▶ Rohaufnahme", bearbeitet: "▶ wie im Video (bearbeitet)" }[art];
+  document.body.classList.add("spielt");
+  audio.onplaying = () => {
+    if (gestartet) return; gestartet = true;
+    karaokeStart(audio.duration); videoAb(false, 0, audio.duration);
+  };
+  audio.onended = () => { stoppeWiedergabe(); zeige(); };
+  audio.onerror = () => { stoppeWiedergabe(); zeige(); zustand(art === "original" ? "Original fehlt (Kapitel wird gebaut?)" : "Abspielen fehlgeschlagen (ffmpeg?)", "rot"); };
+  zustand(titel, "ok");
+  knoepfeBeschriften();
+  audio.play();
+}
+
+// ---- whole video -------------------------------------------------------------------------------------------
+function zeigeGesamt() {
+  const g = daten.gesamt;
+  $("gesamt-bauen").disabled = g.baut;
+  $("gesamt-bauen").textContent = g.baut ? "⏳ Gesamtvideo wird gebaut …" : "🎬 Gesamtvideo bauen";
+  $("gesamt-ansehen").disabled = !g.fertig || g.baut;
+  $("bau-abbrechen").style.display = g.baut || daten.kapitel.some((kp) => kp.baut) ? "" : "none";
+  $("gesamt-stand").textContent = g.fehler ? `Fehler: ${g.fehler}`
+    : g.baut ? "Nur geänderte Kapitel werden neu gebaut, das dauert einige Minuten."
+    : `${g.fertig ? `Stand ${g.fertig}. ` : ""}Eigene Aufnahmen, wo vorhanden, sonst die Ersatzstimme.`;
+}
+let gesamtWarten = null;
+$("gesamt-bauen").onclick = async () => {
+  await fetch("/api/gesamt", { method: "POST" });
+  await ladeDaten();
+  clearInterval(gesamtWarten);
+  gesamtWarten = setInterval(async () => {
+    if (aufnahme || editor) return;
+    const vorher = daten.gesamt.baut;
+    daten.gesamt = (await (await fetch("/api/kapitel")).json()).gesamt; zeigeGesamt();
+    if (!daten.gesamt.baut) { clearInterval(gesamtWarten); if (vorher && !daten.gesamt.fehler) zustand("✓ Gesamtvideo fertig", "ok"); }
+  }, 4000);
+};
+function gesamtOeffnen() {
+  if (!daten.gesamt.fertig || aufnahme) return;
+  stoppeWiedergabe();
+  $("gesamt-video").src = `/video/gesamt.mp4?t=${Date.now()}`;
+  $("overlay").classList.add("offen");
+  $("gesamt-video").play().catch(() => {});
+}
+function gesamtSchliessen() {
+  schnell?.stop(); schnell = null;
+  const v = $("gesamt-video"); v.pause(); v.controls = true; v.muted = false;
+  $("schnell-pause").style.display = "none"; $("schnell-titel").textContent = $("schnell-text").textContent = "";
+  $("overlay").classList.remove("offen");
+}
+
+// Quick preview: the existing chapter videos (muted) plus, sentence by sentence, the own take or the generated
+// original. Nothing is rendered; if a take is longer than its sentence in the video, the picture holds.
+let schnell = null;
+async function schnellvorschau(abKapitel = 0) {
+  if (aufnahme) return;
+  stoppeWiedergabe();
+  const v = $("gesamt-video");
+  v.controls = false; v.muted = true;
+  $("overlay").classList.add("offen");
+  $("schnell-pause").style.display = "";
+  let abgebrochen = false, pausiert = false, audio = null, weiterNach = null;
+  schnell = {
+    stop: () => { abgebrochen = true; audio?.pause(); v.pause(); },
+    umschalten: () => {
+      pausiert = !pausiert;
+      $("schnell-pause").textContent = pausiert ? "▶ Weiter (Leertaste)" : "⏸ Pause (Leertaste)";
+      if (pausiert) { audio?.pause(); v.pause(); } else { if (audio && !audio.ended) audio.play(); if (!v.dataset.haelt) v.play(); weiterNach?.(); }
+    },
+  };
+  const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const bisWeiter = async () => { while (pausiert && !abgebrochen) await warte(100); };
+  for (let ki = abKapitel; ki < daten.kapitel.length && !abgebrochen; ki++) {
+    const kap = daten.kapitel[ki];
+    if (!kap.video) continue;
+    v.src = `${kap.video}?t=${Date.now()}`;
+    await new Promise((ok) => { v.onloadedmetadata = ok; v.onerror = ok; });
+    const saetze = kap.saetze.filter((x) => x.video_start != null);
+    for (let si = 0; si < saetze.length && !abgebrochen; si++) {
+      const satz = saetze[si], naechsterStart = saetze[si + 1]?.video_start ?? v.duration;
+      $("schnell-titel").textContent = `${kap.titel} · Satz ${si + 1} von ${saetze.length}`;
+      $("schnell-text").textContent = satz.text;
+      v.currentTime = satz.video_start; delete v.dataset.haelt;
+      await bisWeiter();
+      v.play().catch(() => {});
+      audio = new Audio(satz.aufgenommen ? `/bearbeitet/${satz.schluessel}.wav` : `/original/${satz.schluessel}.wav`);
+      const tonFertig = new Promise((ok) => { audio.onended = ok; audio.onerror = ok; });
+      audio.play().catch(() => {});
+      // Hold the picture at the start of the next sentence until the take has ended.
+      const bildFertig = new Promise((ok) => {
+        const pruefe = () => { if (abgebrochen) return ok();
+          if (v.currentTime >= naechsterStart - 0.04) { v.pause(); v.dataset.haelt = "1"; return ok(); }
+          requestAnimationFrame(pruefe); };
+        pruefe();
+      });
+      await tonFertig; await bisWeiter();
+      if (si + 1 < saetze.length) {
+        await warte((daten.pause_zwischen_saetzen + satz.pause_danach) * 1000 * 0.5);
+        if (!v.dataset.haelt) await bildFertig;   // take was shorter: let the picture catch up to the next sentence
+      } else {
+        // Last sentence: let the chapter run out to its end.
+        if (v.dataset.haelt) { delete v.dataset.haelt; v.play().catch(() => {}); }
+        await new Promise((ok) => { const p = () => (abgebrochen || v.ended || v.currentTime >= v.duration - 0.05) ? ok() : requestAnimationFrame(p); p(); });
+      }
+    }
+  }
+  if (!abgebrochen) gesamtSchliessen();
+}
+$("schnell").onclick = () => schnellvorschau(0);
+$("schnell-pause").onclick = () => schnell?.umschalten();
+$("gesamt-ansehen").onclick = gesamtOeffnen;
+$("bau-abbrechen").onclick = async () => {
+  await fetch("/api/abbrechen", { method: "POST" });
+  zustand("■ Bauen abgebrochen – du kannst jetzt neu bauen", "warnung");
+  setTimeout(() => ladeDaten(), 1500);
+};
+$("alles-loeschen").onclick = async () => {
+  if (aufnahme) return;
+  const n = alleSaetze().filter((x) => x.satz.aufgenommen).length;
+  if (!n) return zustand("Es gibt keine Aufnahmen zum Löschen", "");
+  if (!confirm(`Wirklich alle ${n} Aufnahmen löschen und von vorn beginnen?\n\nSie werden in den Ordner aufnahmen/geloescht/ verschoben und lassen sich von dort zurückholen.`)) return;
+  stoppeWiedergabe();
+  const ergebnis = await (await fetch("/api/alles-loeschen", { method: "POST" })).json();
+  letzterTake = null;
+  await ladeDaten(false);
+  zustand(`🗑 ${ergebnis.verschoben} Aufnahmen gelöscht (gesichert in ${ergebnis.ordner})`, "warnung");
+};
+$("overlay-zu").onclick = gesamtSchliessen;
+
+// ---- text edits and notes ----------------------------------------------------------------------------------
+let editor = null;  // "text" | "notiz" while a text field is open
+
+function oeffneEditor(art) {
+  if (aufnahme) return;
+  stoppeWiedergabe(); zeige();
+  editor = art;
+  document.body.classList.toggle("bearbeitet-text", art === "text");
+  document.body.classList.toggle("schreibt-notiz", art === "notiz");
+  const feld = $(art === "text" ? "text-feld" : "notiz-feld");
+  if (art === "text") feld.value = aktuellerSatz().text;
+  feld.focus();
+}
+
+function schliesseEditor() {
+  editor = null;
+  document.body.classList.remove("bearbeitet-text", "schreibt-notiz");
+  document.activeElement?.blur();
+}
+
+async function speichereEditor() {
+  const art = editor, satz = aktuellerSatz();
+  const pfad = art === "text" ? "/api/text" : "/api/anmerkung";
+  const inhalt = art === "text" ? { schluessel: satz.schluessel, text: $("text-feld").value }
+                                : { schluessel: satz.schluessel, notiz: $("notiz-feld").value };
+  const antwort = await fetch(pfad, { method: "POST", body: JSON.stringify(inhalt), headers: { "Content-Type": "application/json" } });
+  const ergebnis = await antwort.json();
+  if (!antwort.ok) return zustand("Nicht gespeichert: " + (ergebnis.fehler || antwort.status), "rot");
+  schliesseEditor();
+  if (art === "notiz") { $("notiz-feld").value = ""; return zustand("✓ Anmerkung gespeichert", "ok"); }
+  if (ergebnis.unveraendert) return zustand("Text unverändert", "");
+  // Stay on the edited sentence: it now has a new key.
+  await ladeDaten(false);
+  const x = alleSaetze().find((y) => y.satz.schluessel === ergebnis.gespeichert);
+  if (x) { k = x.ki; s = x.si; }
+  zeige();
+  zustand("✓ Text geändert – bitte neu aufnehmen; Original und Video werden neu gebaut", "ok");
+  const warten = setInterval(async () => {
+    if (aufnahme || editor) return;
+    await ladeDaten();
+    if (!daten.kapitel[k].baut) { clearInterval(warten); videoKapitel = null; zeige(); }
+  }, 5000);
+}
+
+$("text-aendern").onclick = () => oeffneEditor("text");
+$("notiz").onclick = () => oeffneEditor("notiz");
+$("text-abbrechen").onclick = $("notiz-abbrechen").onclick = schliesseEditor;
+$("text-speichern").onclick = $("notiz-speichern").onclick = speichereEditor;
+for (const id of ["text-feld", "notiz-feld"]) {
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); schliesseEditor(); }
+    else if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); speichereEditor(); }
+  });
+}
+
+// ---- microphone ---------------------------------------------------------------------------------------
+const WORKLET = `class Abgriff extends AudioWorkletProcessor {
+  process(eingaenge) { const kanal = eingaenge[0] && eingaenge[0][0]; if (kanal) this.port.postMessage(kanal.slice(0)); return true; }
+}
+registerProcessor("abgriff", Abgriff);`;
+
+async function mikrofonEin() {
+  kontext = kontext || new AudioContext({ sampleRate: RATE });
+  if (!workletGeladen) {
+    await kontext.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+    workletGeladen = true;
+  }
+  await kontext.resume();
+  strom?.getTracks().forEach((t) => t.stop());
+  worklet?.disconnect();
+  const geraet = $("mikrofon").value || localStorage.getItem("mikrofon") || undefined;
+  strom = await navigator.mediaDevices.getUserMedia({ audio: {
+    deviceId: geraet ? { exact: geraet } : undefined, channelCount: 1, sampleRate: RATE,
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).catch(() =>
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }));
+  const quelle = kontext.createMediaStreamSource(strom);
+  worklet = new AudioWorkletNode(kontext, "abgriff");
+  worklet.port.onmessage = (e) => {
+    const block = e.data;
+    let spitze = 0;
+    for (let i = 0; i < block.length; i++) spitze = Math.max(spitze, Math.abs(block[i]));
+    pegelSpitze = Math.max(pegelSpitze, spitze);
+    if (aufnahme) {
+      const jetzt = performance.now();
+      if (jetzt < aufnahme.start) aufnahme.rauschen = Math.max(aufnahme.rauschen, spitze);   // noise floor while waiting
+      else {
+        aufnahme.teile.push(block);
+        if (!aufnahme.sprichtSeit) {
+          // Speech starts when the level stays clearly above the noise floor for a few blocks (~10 ms).
+          aufnahme.ueber = spitze > Math.max(0.02, aufnahme.rauschen * 4) ? aufnahme.ueber + 1 : 0;
+          if (aufnahme.ueber >= 4) sprechenBegonnen(jetzt);
+        }
+      }
+    }
+  };
+  const stumm = kontext.createGain(); stumm.gain.value = 0;
+  quelle.connect(worklet).connect(stumm).connect(kontext.destination);
+  await fuelleMikrofone(strom.getAudioTracks()[0]?.getSettings().deviceId);
+  $("mikro-an").textContent = "Mikrofon an";
+  $("mikro-an").disabled = true;
+}
+
+async function fuelleMikrofone(aktiv) {
+  const geraete = (await navigator.mediaDevices.enumerateDevices()).filter((g) => g.kind === "audioinput");
+  $("mikrofon").replaceChildren(...geraete.map((g, i) => new Option(g.label || `Mikrofon ${i + 1}`, g.deviceId, false, g.deviceId === aktiv)));
+}
+
+$("mikrofon").onchange = () => { localStorage.setItem("mikrofon", $("mikrofon").value); if (kontext) mikrofonEin(); };
+$("mikro-an").onclick = () => mikrofonEin().catch((f) => zustand("Kein Mikrofon: " + f.message, "rot"));
+
+function pegelZeichnen() {
+  // dBFS on a -60..0 scale; the peak marker holds for one second.
+  const db = (x) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(x, 1e-6)) + 60) / 60));
+  const jetzt = performance.now();
+  if (pegelSpitze >= haltSpitze || jetzt - haltZeit > 1000) { haltSpitze = pegelSpitze; haltZeit = jetzt; }
+  $("pegel").style.width = (db(pegelSpitze) * 100) + "%";
+  $("spitze").style.left = `calc(${db(haltSpitze) * 100}% - 2px)`;
+  if (aufnahme) {
+    takeSpitze = Math.max(takeSpitze, pegelSpitze);
+    const lauf = (jetzt - (aufnahme.sprichtSeit || aufnahme.start)) / 1000, ziel = (aktuellerSatz().original_dauer || 0) + VORLAUF;
+    if (lauf < 0) zustand(`● Aufnahme beginnt in ${sek(-lauf)}`, "warnung");
+    else if (!aufnahme.sprichtSeit) {
+      document.body.classList.replace("wartet", "bereit") || document.body.classList.add("bereit");
+      zustand("● Aufnahme läuft – jetzt sprechen", "ok");
+    } else zustand(`● Aufnahme läuft  ${sek(lauf)}${ziel > VORLAUF ? ` · Original ${sek(ziel - VORLAUF)}` : ""}`
+            + (ziel > VORLAUF && lauf > ziel * 1.35 + 0.5 ? " · deutlich länger als das Original" : ""), "rot");
+  }
+  karaokeZeichnen();
+  pegelSpitze *= 0.85;
+  requestAnimationFrame(pegelZeichnen);
+}
+requestAnimationFrame(pegelZeichnen);
+
+// ---- recording ----------------------------------------------------------------------------------------
+async function aufnahmeUmschalten() {
+  if (aufnahme) return aufnahmeStoppen();
+  stoppeWiedergabe();
+  if (!strom) { try { await mikrofonEin(); } catch (f) { return zustand("Kein Mikrofon: " + f.message, "rot"); } }
+  takeSpitze = 0;
+  aufnahme = { teile: [], start: performance.now() + VERZOEGERUNG * 1000, schluessel: aktuellerSatz().schluessel,
+               rauschen: 0, ueber: 0, sprichtSeit: null };
+  document.body.classList.add("nimmt-auf", "wartet");
+  zeige();
+}
+
+function sprechenBegonnen(jetzt) {
+  // Video and karaoke wait for the first word, so they run at the speaker's pace from the start.
+  aufnahme.sprichtSeit = jetzt;
+  document.body.classList.remove("wartet", "bereit");
+  if (aktuellerSatz().original_dauer) karaokeStart(aktuellerSatz().original_dauer);
+  videoAb(false);
+}
+
+async function aufnahmeStoppen() {
+  const fertig = aufnahme; aufnahme = null;
+  document.body.classList.remove("nimmt-auf", "wartet", "bereit");
+  karaokeStop(); $("video").pause(); videoEnde = null;
+  if (performance.now() < fertig.start) { zeige(); return zustand("Aufnahme abgebrochen", ""); }
+  zeige();
+  let laenge = fertig.teile.reduce((n, t) => n + t.length, 0);
+  const proben = new Float32Array(laenge); let pos = 0;
+  for (const t of fertig.teile) { proben.set(t, pos); pos += t.length; }
+  const anfang = Math.round(KLICK_ANFANG * RATE), ende = laenge - Math.round(KLICK_ENDE * RATE);
+  if ((ende - anfang) / RATE < MINDESTDAUER) return zustand("Aufnahme zu kurz – verworfen", "warnung");
+  const wav = wavKodieren(proben.subarray(anfang, ende));
+  const antwort = await fetch(`/aufnahme/${fertig.schluessel}`, { method: "PUT", body: wav, headers: { "Content-Type": "audio/wav" } });
+  if (!antwort.ok) return zustand("Speichern fehlgeschlagen: " + ((await antwort.json()).fehler || antwort.status), "rot");
+  const ergebnis = await antwort.json();
+  letzterTake = fertig.schluessel;
+  const hinweis = takeSpitze >= 0.98 ? " – übersteuert, bitte etwas leiser oder mehr Abstand"
+                : takeSpitze < 0.05 ? " – sehr leise, bitte näher ans Mikrofon" : "";
+  await ladeDaten();
+  const weiter = springeZuOffenem(globalerIndex());
+  zeige();
+  const gespeichert = alleSaetze().find((x) => x.satz.schluessel === fertig.schluessel)?.satz;
+  const a = gespeichert && abweichung(gespeichert, ergebnis.dauer);
+  const laengeText = a ? `${a.text}${a.art === "rot" ? (a.prozent > 0 ? " – deutlich länger, R zum Wiederholen" : " – deutlich kürzer, R zum Wiederholen") : ""}`
+                   : sek(ergebnis.dauer);
+  zustand(`✓ gespeichert (${laengeText})${hinweis}${weiter ? "" : " – alle Sätze sind aufgenommen"}`,
+          hinweis ? "warnung" : a ? a.art : "ok");
+}
+
+function wavKodieren(proben) {
+  const puffer = new ArrayBuffer(44 + proben.length * 2), v = new DataView(puffer);
+  const text = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  text(0, "RIFF"); v.setUint32(4, 36 + proben.length * 2, true); text(8, "WAVE");
+  text(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  text(36, "data"); v.setUint32(40, proben.length * 2, true);
+  for (let i = 0; i < proben.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, proben[i])) * 0x7fff, true);
+  return new Blob([puffer], { type: "audio/wav" });
+}
+
+// ---- playback -----------------------------------------------------------------------------------------
+function stoppeWiedergabe() {
+  wiedergabe?.stop(); wiedergabe = null; document.body.classList.remove("spielt"); videoEnde = null;
+  if (daten) knoepfeBeschriften();
+}
+
+async function kapitelAnhoeren() {
+  // All takes of the chapter, cleaned up like in the video, with the same pauses as tts.py.
+  if (aufnahme) return;
+  if (wiedergabe?.art === "kapitel") { stoppeWiedergabe(); return zeige(); }
+  stoppeWiedergabe();
+  const ctx = kontext || new AudioContext({ sampleRate: RATE }); kontext = ctx;
+  await ctx.resume();
+  const ki = k, saetze = daten.kapitel[ki].saetze;
+  zustand("Kapitel wird vorbereitet …");
+  const puffer = [];
+  for (const satz of saetze) {
+    if (!satz.aufgenommen) { puffer.push(null); continue; }
+    const antwort = await fetch(`/bearbeitet/${satz.schluessel}.wav`);
+    puffer.push(antwort.ok ? await ctx.decodeAudioData(await antwort.arrayBuffer()) : null);
+  }
+  const quellen = [], uhren = [];
+  let t = ctx.currentTime + 0.3;
+  saetze.forEach((satz, si) => {
+    if (!puffer[si]) return;
+    const q = ctx.createBufferSource(); q.buffer = puffer[si]; q.connect(ctx.destination); q.start(t);
+    quellen.push(q);
+    const dauer = puffer[si].duration;
+    uhren.push(setTimeout(() => {
+      k = ki; s = si; zeige(); zustand("▶ Kapitel", "ok");
+      karaokeStop(); karaokeStart(dauer); videoAb(false, 0, dauer);
+    }, (t - ctx.currentTime) * 1000));
+    t += puffer[si].duration + daten.pause_zwischen_saetzen + satz.pause_danach;
+  });
+  const fehlend = puffer.filter((p) => !p).length;
+  uhren.push(setTimeout(() => { stoppeWiedergabe(); zeige(); if (fehlend) zustand(`${fehlend} Sätze fehlten beim Anhören`, "warnung"); },
+                        (t - ctx.currentTime) * 1000));
+  wiedergabe = { art: "kapitel", stop: () => { quellen.forEach((q) => { try { q.stop(); } catch {} }); uhren.forEach(clearTimeout);
+                                               karaokeStop(); $("video").pause(); } };
+  knoepfeBeschriften();
+  document.body.classList.add("spielt");
+}
+
+// ---- navigation and keys ------------------------------------------------------------------------------
+function schritt(richtung) {
+  if (aufnahme) return;
+  stoppeWiedergabe();
+  const liste = alleSaetze(), i = globalerIndex() + richtung;
+  if (i < 0 || i >= liste.length) return;
+  k = liste[i].ki; s = liste[i].si; zeige();
+}
+
+function gehe(ki, si) {
+  if (aufnahme || editor) return;
+  stoppeWiedergabe(); k = ki; s = si; zeige();
+}
+$("vorher").onclick = () => { if (s > 0) gehe(k, s - 1); };
+$("nachher").onclick = () => { if (s + 1 < daten.kapitel[k].saetze.length) gehe(k, s + 1); };
+
+function zumLetztenTake() {
+  if (aufnahme || !letzterTake) return;
+  const x = alleSaetze().find((y) => y.satz.schluessel === letzterTake);
+  if (x) { stoppeWiedergabe(); k = x.ki; s = x.si; zeige(); }
+}
+
+$("aufnahme-knopf").onclick = aufnahmeUmschalten;
+$("abspielen").onclick = () => abspielen("aufnahme");
+$("original").onclick = () => abspielen("original");
+$("bearbeitet").onclick = () => abspielen("bearbeitet");
+$("letzter").onclick = zumLetztenTake;
+$("kapitel-anhoeren").onclick = kapitelAnhoeren;
+
+document.addEventListener("keydown", (e) => {
+  if ($("overlay").classList.contains("offen")) {
+    if (e.key === "Escape") gesamtSchliessen();
+    else if (e.key === " " && schnell) { e.preventDefault(); schnell.umschalten(); }
+    return;
+  }
+  if (editor || ["SELECT", "TEXTAREA", "INPUT"].includes(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const taste = { " ": aufnahmeUmschalten, ArrowRight: () => schritt(1), ArrowLeft: () => schritt(-1),
+                  o: () => abspielen("original"), p: () => abspielen("aufnahme"), b: () => abspielen("bearbeitet"),
+                  r: zumLetztenTake, k: kapitelAnhoeren, e: () => oeffneEditor("text"), n: () => oeffneEditor("notiz"), Escape: () => { stoppeWiedergabe(); zeige(); } }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (taste) { e.preventDefault(); taste(); }
+});
+// A focused button would also react to the space bar; drop the focus after every click.
+document.addEventListener("click", (e) => e.target.closest("button")?.blur());
+// Texts are still being rewritten: reload when the tab gets focus again.
+window.addEventListener("focus", () => { if (!aufnahme && !editor && !wiedergabe && daten) ladeDaten(); });
+
+ladeDaten(false).catch((f) => zustand("Server nicht erreichbar: " + f.message, "rot"));
+</script>
+</body>
+</html>
