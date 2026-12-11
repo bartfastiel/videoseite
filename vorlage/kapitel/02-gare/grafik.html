@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kapitel 2: Die Gare</title>
+<link rel="stylesheet" href="../../grafik/basis.css">
+<style>
+  #lupe { position: absolute; left: 160px; top: 230px; width: 760px; height: 760px; }
+  .gleichung { position: absolute; left: 1020px; top: 420px; display: flex; flex-direction: column; gap: 28px; }
+  .gleichung .zeile { font-size: 58px; font-weight: 600; }
+  #schuessel { position: absolute; left: 180px; top: 250px; width: 900px; height: 700px; }
+  .uhr { position: absolute; left: 1220px; top: 300px; width: 520px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .uhr svg { width: 300px; height: 300px; }
+  #minuten { font: 600 84px var(--mono); color: var(--akzent); }
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div class="kapitelmarke">Kapitel 2 · Die Gare</div>
+  <div class="beispiel">Beispiel</div>
+
+  <section data-szene="hefe">
+    <div class="ueberschrift" data-ein="+0.2">Die Hefe arbeitet</div>
+    <svg id="lupe" viewBox="0 0 760 760">
+      <defs><clipPath id="rund"><circle cx="380" cy="380" r="360"/></clipPath></defs>
+      <circle cx="380" cy="380" r="370" fill="#ead6ae" stroke="#f0b35a" stroke-width="10"/>
+      <g clip-path="url(#rund)"><g id="zellen"></g><g id="blasen" fill="none" stroke="#ffffff" stroke-width="4"></g></g>
+    </svg>
+    <div class="gleichung">
+      <div class="zeile" data-ein="0.25">Zucker</div>
+      <div class="zeile leise" data-ein="0.4">↓ Hefe</div>
+      <div class="zeile akzent" data-ein="0.55">Kohlendioxid (Gas)</div>
+    </div>
+  </section>
+
+  <section data-szene="gehen">
+    <div class="ueberschrift" data-ein="+0.2">Der Teig geht auf</div>
+    <svg id="schuessel" viewBox="0 0 900 700">
+      <g id="kuppel"><path d="M150 440 C 150 250, 750 250, 750 440 Z" fill="#ead6ae"/>
+        <g id="poren" fill="#d9bd86"></g></g>
+      <path d="M90 430 L 810 430 Q 790 660 450 660 Q 110 660 90 430 Z" fill="#7a3f17"/>
+      <path d="M90 430 L 810 430" stroke="#b8692e" stroke-width="14" stroke-linecap="round"/>
+    </svg>
+    <div class="uhr">
+      <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" fill="none" stroke="#bfae98" stroke-width="10"/>
+        <path id="bogen" fill="none" stroke="#f0b35a" stroke-width="18" stroke-linecap="round"/>
+        <line id="zeiger" x1="150" y1="150" x2="150" y2="44" stroke="#f5efe4" stroke-width="10" stroke-linecap="round"/></svg>
+      <div id="minuten">0 min</div>
+      <div class="klein" data-ein="0.55">etwa 1 Stunde · Volumen etwa doppelt</div>
+    </div>
+  </section>
+</div>
+<script src="../../grafik/basis.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const neu = (name, attribute, eltern) => {
+    const el = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attribute)) el.setAttribute(k, v);
+    eltern.append(el);
+    return el;
+  };
+
+  // yeast cells at fixed places; every cell releases a bubble at its own rhythm
+  const zufall = B.zufall(5);
+  const zellen = Array.from({ length: 14 }, () => ({ x: 120 + zufall() * 520, y: 160 + zufall() * 480, phase: zufall(), takt: 1.1 + zufall() * 0.9 }));
+  for (const z of zellen) {
+    neu("ellipse", { cx: z.x, cy: z.y, rx: 22, ry: 17, fill: "#b89a4e" }, $("zellen"));
+    neu("circle", { cx: z.x + 20, cy: z.y - 12, r: 9, fill: "#c8ab5e" }, $("zellen"));
+  }
+  const blasen = zellen.flatMap((z) => [0, 1, 2].map((n) => ({ z, n, el: neu("circle", { r: 0 }, $("blasen")) })));
+
+  // pores in the dough dome
+  const zufall2 = B.zufall(9);
+  for (let i = 0; i < 26; i++) neu("circle", { cx: 200 + zufall2() * 500, cy: 300 + zufall2() * 120, r: 6 + zufall2() * 12 }, $("poren"));
+
+  window.zeichne = function (t) {
+    // bubbles rise from the cells, grow and fade; each bubble cycle repeats with the cell's rhythm
+    const h = B.szene("hefe");
+    for (const { z, n, el } of blasen) {
+      const alter = ((t - h.start + z.phase * z.takt + n * z.takt / 3) % z.takt) / z.takt;
+      const an = t > h.start + 0.6 + n * 0.3;
+      el.setAttribute("cx", z.x + 10 * Math.sin(alter * 6 + n));
+      el.setAttribute("cy", z.y - 20 - alter * 150);
+      el.setAttribute("r", an ? 5 + alter * 16 : 0);
+      el.setAttribute("opacity", an ? 1 - alter : 0);
+    }
+    // the dough rises to about twice its volume while the sentence runs; the clock runs 0 → 60 min
+    const g = B.gesprochen("gehen");
+    const x = B.sanft(B.lin(t, g.von, (g.bis - g.von) * 0.9));
+    $("kuppel").setAttribute("transform", `translate(450 440) scale(${1 + 0.18 * x} ${1 + 1.1 * x}) translate(-450 -440)`);
+    const minuten = Math.round(60 * x);
+    $("minuten").textContent = `${minuten} min`;
+    const winkel = 2 * Math.PI * x;
+    $("zeiger").setAttribute("x2", 150 + 106 * Math.sin(winkel));
+    $("zeiger").setAttribute("y2", 150 - 106 * Math.cos(winkel));
+    const ende = [150 + 130 * Math.sin(Math.min(winkel, 2 * Math.PI - 0.001)), 150 - 130 * Math.cos(Math.min(winkel, 2 * Math.PI - 0.001))];
+    $("bogen").setAttribute("d", x > 0 ? `M150 20 A130 130 0 ${winkel > Math.PI ? 1 : 0} 1 ${ende[0]} ${ende[1]}` : "");
+  };
+</script>
+</body>
+</html>

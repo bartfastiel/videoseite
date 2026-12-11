@@ -1,0 +1,20 @@
+# Kapitel 2: Die Gare. Hefe bildet Gas, der Teig geht auf. BEISPIEL.
+titel = "Die Gare"
+titel_en = "Proving"
+
+[[satz]]
+bild = "hefe"
+text = "Danach ruht der Teig. Die Hefe verwertet dabei Zucker und bildet Kohlendioxid."
+fakten = ["hefe-stoffwechsel"]
+kurz = "Die Hefe arbeitet"
+kurz_en = "The yeast at work"
+en = "Then the dough rests. Meanwhile the yeast feeds on sugar and produces carbon dioxide."
+
+[[satz]]
+bild = "gehen"
+text = "Das Gas sammelt sich im Klebergerüst, und der Teig geht auf. In unserem Rezept ruht er etwa eine Stunde, bis sich sein Volumen ungefähr verdoppelt hat."
+fakten = ["gluten", "gehzeit"]
+doku = ["rezept#gehen-lassen"]
+kurz = "Der Teig geht auf"
+kurz_en = "The dough rises"
+en = "The gas collects in the gluten framework and the dough rises. In our recipe it rests for about an hour, until it has roughly doubled in volume."

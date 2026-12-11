@@ -1,0 +1,30 @@
+# Kapitel 3: Backen. Ofen, Kruste, Auskühlen. BEISPIEL.
+titel = "Backen"
+titel_en = "Baking"
+
+[[satz]]
+bild = "ofen"
+text = "Gebacken wird im vorgeheizten Ofen bei 230 Grad, etwa 40 Minuten lang."
+fakten = ["backzeit"]
+doku = ["rezept#backen"]
+kurz = "Im Ofen"
+kurz_en = "In the oven"
+en = "It is baked in a preheated oven at 230 degrees Celsius for about 40 minutes."
+
+[[satz]]
+bild = "kruste"
+text = "Die braune Kruste und ihr Röstaroma entstehen durch die Maillard-Reaktion: Eiweiße reagieren mit Zuckern."
+fakten = ["maillard"]
+doku = ["glossar#maillard-reaktion"]
+kurz = "Die Kruste"
+kurz_en = "The crust"
+en = "The brown crust and its roasted aroma come from the Maillard reaction: proteins react with sugars."
+
+[[satz]]
+bild = "abkuehlen"
+text = "Zum Schluss kühlt das Brot mindestens eine Stunde aus. Das ganze Rezept steht in der Dokumentation zu diesem Video."
+fakten = ["auskuehlen", "beispielprojekt"]
+doku = ["rezept#auskuehlen"]
+kurz = "Auskühlen"
+kurz_en = "Cooling down"
+en = "Finally, the bread cools for at least an hour. The full recipe is in the documentation for this video."

@@ -1,0 +1,24 @@
+# Arbeitsauftrag, nicht Teil des Repos
+AUFTRAG.md
+
+# Python-Umgebung mit Piper und heruntergeladene Stimmen
+.venv/
+.cache/
+__pycache__/
+*.pyc
+
+# Alles Erzeugte und alle Aufnahmen (in jedem Projekt, auch in vorlage/)
+ausgabe/
+aufnahmen/
+*.teil
+*.teil.*
+
+# Protokolle des Teleprompters im Beispielprojekt
+vorlage/text-aenderungen.md
+vorlage/text-anmerkungen.md
+
+# Zugangsdaten und lokale Werte nie einchecken
+.env
+.env.*
+*.local.toml
+impressum.local.*

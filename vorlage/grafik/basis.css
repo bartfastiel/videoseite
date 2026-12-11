@@ -1,0 +1,52 @@
+/* Gemeinsames Aussehen aller Kapitelgrafiken dieses Projekts. Bühne 1920 × 1080 logische Pixel, wird auf die
+   Renderauflösung skaliert (Vorschau 960 × 540, final 3840 × 2160 – dasselbe Bild, nur schärfer).
+   Farben des Beispielprojekts: Backstube in warmen Tönen. Für ein eigenes Thema hier die Farben tauschen. */
+:root {
+  --grund: #1d1712;
+  --tief: #2a2019;
+  --flaeche: #3a2c21;
+  --mehl: #f5efe4;
+  --teig: #ead6ae;
+  --kruste: #b8692e;
+  --kruste-dunkel: #7a3f17;
+  --akzent: #f0b35a;
+  --gruen: #9cc38a;
+  --leise: #bfae98;
+  --sehr-leise: #8a7a66;
+  --schrift: "Segoe UI Variable Display", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--grund); }
+#buehne {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  font-family: var(--schrift); color: var(--mehl); overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #3b2a1d 0%, var(--tief) 45%, var(--grund) 100%);
+}
+[data-szene] { position: absolute; inset: 0; opacity: 0; }
+.mitte { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.gross { font-size: 112px; font-weight: 650; letter-spacing: -2px; line-height: 1.05; }
+.mittel { font-size: 64px; font-weight: 600; letter-spacing: -1px; line-height: 1.15; }
+.klein { font-size: 36px; color: var(--leise); line-height: 1.35; }
+.mono { font-family: var(--mono); }
+.akzent { color: var(--akzent); }
+.gruen { color: var(--gruen); }
+.leise { color: var(--leise); }
+.kapitelmarke { position: absolute; left: 80px; top: 60px; font: 600 26px var(--mono); letter-spacing: 4px; text-transform: uppercase; color: var(--akzent); }
+.ueberschrift { position: absolute; left: 80px; top: 120px; font-size: 64px; font-weight: 600; letter-spacing: -1px; }
+.karte { background: rgba(245, 239, 228, 0.06); border: 1px solid rgba(240, 179, 90, 0.28); border-radius: 20px; padding: 28px 34px; }
+.einblendung { position: absolute; font-size: 44px; font-weight: 600; padding: 18px 30px; border-radius: 16px; background: rgba(29, 23, 18, 0.88); border: 1px solid rgba(240, 179, 90, 0.35); }
+/* Marke „Beispiel“: Beispieldaten sind immer als solche gekennzeichnet. Unten links, weil die Webseite oben rechts
+   Quellen und Doku-Links über das Video legt – diese Ecke im Bild frei lassen. */
+.beispiel { position: absolute; left: 80px; bottom: 60px; font: 600 24px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--akzent); border: 2px solid var(--akzent); border-radius: 10px; padding: 6px 14px; }
+.zeilen { position: absolute; display: flex; flex-direction: column; gap: 26px; }
+.zeilen > div { font-size: 46px; display: flex; align-items: center; gap: 22px; }
+.haken::before { content: ""; width: 26px; height: 14px; border-left: 5px solid var(--gruen); border-bottom: 5px solid var(--gruen); transform: rotate(-45deg) translateY(-6px); flex: none; }
+.vollbild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Source footnote of the running sentence (only with [video] fussnoten_im_bild = true) */
+.fussnote { position: absolute; left: 80px; bottom: 14px; z-index: 50; font-size: 20px; color: var(--leise); opacity: 0; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+/* Control bar of the live preview (werkzeuge/schau.py), never in the rendered video */
+.live-leiste { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.75); color: #fff; font: 14px system-ui, sans-serif; z-index: 100; }
+.live-leiste button { font: inherit; width: 44px; padding: 4px; border-radius: 6px; border: 1px solid #666; background: #222; color: #fff; cursor: pointer; }
+.live-leiste input { flex: 0 0 40%; }
+.live-leiste span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,0 +1,69 @@
+# Faktentabelle: Jede Aussage im Video verweist auf einen Eintrag hier (Feld "fakten" im Satz). Nur Belegtes behaupten.
+#
+# status    belegt    – öffentliche Quelle (http/https), selbst gelesen; Datum in "geprueft"
+#           eigen     – eigenes Wissen, eigenes Produkt, eigene Messung; Beleg intern (Pfad, Dokument), ehrlich benannt
+#           teilweise – nur ein Teil ist belegt; der Satz nennt nur diesen Teil
+#           geplant   – noch nicht umgesetzt; der Satz muss das sagen („soll“, „geplant“, „künftig“ …)
+#           annahme   – Schätzung oder Rechnung; der Satz muss das sagen („etwa“, „rund“, „schätzungsweise“ …)
+# quelle    Liste: URLs (erscheinen auf der Webseite zeitgenau als Link über dem Video) oder interne Belege
+# fussnote  kurzer Name der Quelle, so wie ihn Zuschauer sehen (fussnote_en: englische Fassung)
+# geprueft  wann die Quelle zuletzt gelesen wurde (python werkzeuge/pruefe.py --netz prüft, ob sie erreichbar ist)
+#
+# BEISPIEL: Rezept und Mengen sind ein Beispiel; die allgemeinen Aussagen sind mit Wikipedia belegt.
+
+[beispielprojekt]
+aussage = "Dieses Projekt ist das Beispiel der Vorlage „videoseite“. Rezept und Mengen sind ein Beispiel; das Video hat drei Kapitel."
+status = "eigen"
+quelle = ["projekt.toml", "doku/rezept.md"]
+
+[grundzutaten]
+aussage = "Brotteig besteht aus Mehl, Salz, Wasser und einem Triebmittel wie Backhefe oder Sauerteig."
+status = "belegt"
+quelle = ["https://de.wikipedia.org/wiki/Brot"]
+fussnote = "Wikipedia: Brot"
+fussnote_en = "Wikipedia (German): Bread"
+geprueft = "2026-12-11"
+
+[rezept-mengen]
+aussage = "Beispielrezept: 500 g Weizenmehl Type 550, 350 ml lauwarmes Wasser, 10 g Salz, 7 g Trockenhefe."
+status = "eigen"
+quelle = ["doku/rezept.md#zutaten"]
+
+[gluten]
+aussage = "Das Klebereiweiß Gluten bildet das Teiggerüst von Brot; im Weizenteig hält es während der Gare das Gärgas (Kohlendioxid)."
+status = "belegt"
+quelle = ["https://de.wikipedia.org/wiki/Gluten"]
+fussnote = "Wikipedia: Gluten"
+fussnote_en = "Wikipedia (German): Gluten"
+geprueft = "2026-12-11"
+
+[hefe-stoffwechsel]
+aussage = "Backhefe verwertet Zucker (Mono- und Disaccharide); dabei entstehen Kohlenstoffdioxid und Ethanol."
+status = "belegt"
+quelle = ["https://de.wikipedia.org/wiki/Backhefe"]
+fussnote = "Wikipedia: Backhefe"
+fussnote_en = "Wikipedia (German): Baker’s yeast"
+geprueft = "2026-12-11"
+
+[gehzeit]
+aussage = "Im Beispielrezept geht der Teig zugedeckt an einem warmen Ort etwa eine Stunde, bis sich sein Volumen ungefähr verdoppelt hat."
+status = "eigen"
+quelle = ["doku/rezept.md#gehen-lassen"]
+
+[backzeit]
+aussage = "Im Beispielrezept wird im vorgeheizten Ofen bei 230 °C Ober-/Unterhitze etwa 40 Minuten gebacken."
+status = "eigen"
+quelle = ["doku/rezept.md#backen"]
+
+[maillard]
+aussage = "Die Röstaromen der Brotkruste entstehen beim Backen durch die Maillard-Reaktion; dabei reagieren Aminoverbindungen wie Eiweiße mit reduzierenden Zuckern, das ergibt Aroma und Bräunung."
+status = "belegt"
+quelle = ["https://de.wikipedia.org/wiki/Maillard-Reaktion", "https://de.wikipedia.org/wiki/Brot"]
+fussnote = "Wikipedia: Maillard-Reaktion"
+fussnote_en = "Wikipedia (German): Maillard reaction"
+geprueft = "2026-12-11"
+
+[auskuehlen]
+aussage = "Im Beispielrezept kühlt das Brot vor dem Anschneiden mindestens eine Stunde auf einem Gitter aus."
+status = "eigen"
+quelle = ["doku/rezept.md#auskuehlen"]

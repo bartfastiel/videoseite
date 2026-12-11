@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>{{titel}}</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="thema.css">
+<script src="projekt.js"></script>
+<script src="sprache.js"></script>
+<script src="player.js" defer></script>
+</head>
+<body class="seite-player">
+<div class="layout">
+  <aside class="seitenleiste">
+    <header class="kopf">
+      <p class="marke" data-t="marke"></p>
+      <h1 data-t="titel"></h1>
+    </header>
+    <nav class="kapitelnav" aria-labelledby="nav-titel">
+      <h2 id="nav-titel" class="nav-titel" data-t="kapitel"></h2>
+      <ol id="kapitelliste"></ol>
+      <div id="zusatz" hidden>
+        <h2 class="nav-titel" data-t="zusatz"></h2>
+        <ul id="dokuliste"></ul>
+      </div>
+    </nav>
+    <footer class="fuss">
+      <a class="ueber" data-ueber target="_blank" rel="noopener"></a>
+      <span class="recht"><a href="quellen.html" data-t="alleQuellen"></a><a href="impressum.html" data-t="impressum"></a><a href="datenschutz.html" data-t="datenschutz"></a></span>
+    </footer>
+  </aside>
+
+  <main class="buehne">
+    <div class="player wartet" id="player">
+      <video id="video" playsinline preload="metadata"></video>
+      <div class="untertitel" id="untertitel" aria-hidden="true"><span></span></div>
+      <div class="einblendungen" id="einblendungen" role="region" data-t-label="links" aria-live="polite"></div>
+      <div class="laden" id="laden" aria-hidden="true"></div>
+
+      <button class="start" id="start" type="button">
+        <span class="start-kreis" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+        <span class="start-text"><b id="start-label" data-t="starten"></b><small id="start-info"></small></span>
+      </button>
+
+      <div class="steuerung" id="steuerung">
+        <div class="zeitleiste" id="zeitleiste" role="slider" tabindex="0" data-t-label="zeitleiste" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <div class="spur">
+            <div class="gepuffert" id="gepuffert"></div>
+            <div class="gespielt" id="gespielt"></div>
+          </div>
+          <div class="marken" id="marken"></div>
+          <div class="griff" id="griff"></div>
+          <div class="zeitvorschau" id="zeitvorschau"><span id="zv-zeit"></span><b id="zv-titel"></b></div>
+        </div>
+        <div class="leiste">
+          <div class="links">
+            <button type="button" class="icon" id="knopf-play" data-t-label="abspielen">
+              <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            </button>
+            <div class="lautstaerke">
+              <button type="button" class="icon" id="knopf-ton" data-t-label="ton">
+                <svg class="i-ton" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="welle" d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+                <svg class="i-stumm" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="welle" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>
+              </button>
+              <input type="range" id="regler-ton" min="0" max="1" step="0.05" value="1" data-t-label="lautstaerke">
+            </div>
+            <span class="zeit"><span id="zeit">0:00</span><span class="zeit-gesamt"> / <span id="zeit-gesamt">0:00</span></span></span>
+            <span class="leiste-kapitel" id="aktuell"></span>
+          </div>
+          <div class="rechts">
+            <div class="ut-gruppe">
+              <button type="button" class="text-knopf" id="knopf-ut" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M7 13.5h4M13 13.5h4M7 10.5h10"/></svg>
+                <span data-t="untertitel"></span>
+              </button>
+              <div class="sprachwahl" role="group" data-t-label="untertitelSprache">
+                <button type="button" data-ut-sprache="de" aria-pressed="false">DE</button>
+                <button type="button" data-ut-sprache="en" aria-pressed="false">EN</button>
+              </div>
+            </div>
+            <div class="qualitaet">
+              <button type="button" class="text-knopf" id="knopf-q" aria-haspopup="true" aria-expanded="false" data-t-label="qualitaet">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                <span id="q-label"></span>
+              </button>
+              <ul class="menue" id="q-menue" role="menu" hidden></ul>
+            </div>
+            <button type="button" class="icon" id="knopf-vollbild" data-t-label="vollbild">
+              <svg class="i-voll" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              <svg class="i-klein" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tasten" data-t="tasten"></p>
+  </main>
+</div>
+
+<div class="hinweis" id="hinweis" role="region" hidden>
+  <p><span data-t="hinweis"></span> <a href="datenschutz.html" data-t="hinweisLink"></a></p>
+  <button type="button" id="hinweis-ok" data-t="verstanden"></button>
+</div>
+</body>
+</html>

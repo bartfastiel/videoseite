@@ -1,0 +1,10 @@
+# Ersetzungen nur für die Sprachausgabe (Untertitel und Grafik zeigen den Originaltext).
+# [alle] gilt für jede synthetische Stimme, [piper] / [elevenlabs] nur für diese. Längere Einträge zuerst.
+# Eigene Aufnahmen bleiben unberührt. Nach einer Änderung hier: python werkzeuge/baue.py (nur betroffene Sätze).
+
+[piper]
+"500 Gramm" = "fünfhundert Gramm"
+"350 Milliliter" = "dreihundertfünfzig Milliliter"
+"230 Grad" = "zweihundertdreißig Grad"
+"40 Minuten" = "vierzig Minuten"
+"Maillard" = "Maijar"

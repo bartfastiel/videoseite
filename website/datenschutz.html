@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de" data-titel="datenschutz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Datenschutz</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="thema.css">
+<script src="projekt.js"></script>
+<script src="sprache.js"></script>
+</head>
+<!-- Template: describes exactly what deploy/Caddyfile and website/player.js do. If you change either, change this text.
+     {{hoster}}, {{aufbewahrung}} and {{stand}} come from projekt.toml at build time; NAME at upload time. This is not
+     legal advice – have it checked for your situation. -->
+<body class="seite-text">
+<main class="artikel">
+  <a class="zurueck" href="./" data-t="zurueck"></a>
+
+  <section lang="de">
+    <h1>Datenschutz</h1>
+    <p class="stand">Stand: {{stand}}</p>
+
+    <h2>Verantwortlicher</h2>
+    <p><!--NAME-->, Anschrift und E-Mail siehe <a href="impressum.html">Impressum</a>.</p>
+
+    <h2>Kurz gesagt</h2>
+    <p>Diese Seite setzt keine Cookies, bindet keine fremden Dienste ein und lädt nichts von anderen Servern. Damit der Verantwortliche sieht, ob und wie weit das Video angesehen wurde, werden Seitenaufrufe und Wiedergabedaten zu Ihrem Zugang erfasst. Sie werden nicht weitergegeben und nach spätestens {{aufbewahrung}} Monaten automatisch gelöscht.</p>
+
+    <h2>Hosting und Server-Logs</h2>
+    <p>Die Seite liegt auf einem Server von {{hoster}} (Auftragsverarbeitung). Beim Abruf verarbeitet der Server technisch notwendig Ihre IP-Adresse, den Zeitpunkt und die angeforderte Datei, um Seite und Video auszuliefern (Art. 6 Abs. 1 lit. f DSGVO). Dauerhaft protokolliert werden davon nur die Aufrufe der Startseite und die Meldungen der Wiedergabemessung (siehe unten). Fehlermeldungen des Webservers können technische Angaben einschließlich der IP-Adresse enthalten; sie werden in ihrer Größe begrenzt und laufend überschrieben.</p>
+
+    <h2>Wiedergabemessung</h2>
+    <p>Beim Öffnen der Seite, während der Wiedergabe etwa alle 15 Sekunden, bei Pause und Ende sowie beim Klick auf eine eingeblendete Quelle schickt die Seite eine kleine Meldung an denselben Server. Sie enthält:</p>
+    <ul>
+      <li>eine zufällige Sitzungskennung, die bei jedem Aufruf der Seite neu entsteht und nicht in Ihrem Browser gespeichert wird,</li>
+      <li>das Ereignis (geöffnet, Wiedergabe, laufend, Pause, Ende, Link geöffnet), die Position im Video und das Kapitel,</li>
+      <li>die gewählte Videoqualität und die Sprache der Oberfläche.</li>
+    </ul>
+    <p>Der Server speichert dazu – ebenso bei jedem Aufruf der Startseite – den Zeitpunkt, Ihre IP-Adresse nur gekürzt (bei IPv4 ohne das letzte Byte, bei IPv6 nur die ersten 32 Bit), den Benutzernamen Ihres Zugangs (nicht das Passwort) und technische Angaben zur Verbindung (z. B. Protokollversion). Andere Kopfzeilen der Anfrage, etwa die Browserkennung, werden nicht gespeichert. Es gibt kein Browser-Fingerprinting und kein Nachverfolgen über diese Seite hinaus.</p>
+    <p>Zweck: Der Verantwortliche möchte wissen, ob das Video angesehen wurde, wie lange und bis zu welchem Kapitel, um das Interesse einschätzen zu können. Rechtsgrundlage ist sein berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Die Daten werden nur von ihm ausgewertet, nicht weitergegeben und nach spätestens {{aufbewahrung}} Monaten automatisch gelöscht.</p>
+
+    <h2>Links zu anderen Seiten</h2>
+    <p>Quellen und Verweise öffnen andere Webseiten in einem neuen Tab. Erst wenn Sie einen solchen Link anklicken, erfährt der andere Anbieter Ihre IP-Adresse; die Adresse dieser Seite wird dabei nicht mitgeschickt.</p>
+
+    <h2>Speicher im Browser</h2>
+    <p>Klicken Sie im Hinweis unten auf „Verstanden“, merkt sich Ihr Browser das im lokalen Speicher (Eintrag <code>videoseite-hinweis</code>), damit der Hinweis nicht erneut erscheint. Dieser Eintrag wird nicht übertragen; Sie können ihn jederzeit über die Einstellungen Ihres Browsers löschen.</p>
+
+    <h2>Ihre Rechte</h2>
+    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch (Art. 15–21 DSGVO). Wenden Sie sich dazu an die im Impressum genannte Adresse. Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+  </section>
+
+  <section lang="en">
+    <h1>Privacy</h1>
+    <p class="stand">As of {{stand_en}}</p>
+
+    <h2>Controller</h2>
+    <p><!--NAME-->; for postal address and e-mail see the <a href="impressum.html">imprint</a>.</p>
+
+    <h2>In short</h2>
+    <p>This site sets no cookies, embeds no third-party services and loads nothing from other servers. So that the controller can see whether and how far the video was watched, page views and playback data are recorded for your access credentials. They are not shared with anyone and are deleted automatically after {{aufbewahrung}} months at the latest.</p>
+
+    <h2>Hosting and server logs</h2>
+    <p>The site is hosted on a server of {{hoster}} (data processing on our behalf). When you open it, the server necessarily processes your IP address, the time and the requested file in order to deliver the page and the video (Art. 6(1)(f) GDPR). Of these, only views of the start page and the playback measurement messages are logged permanently (see below). Error messages of the web server may contain technical details including the IP address; they are limited in size and continuously overwritten.</p>
+
+    <h2>Playback measurement</h2>
+    <p>When the page is opened, about every 15 seconds during playback, on pause and at the end, and when you click a source shown in the video, the page sends a small message to the same server. It contains:</p>
+    <ul>
+      <li>a random session ID that is created anew for every page view and is not stored in your browser,</li>
+      <li>the event (opened, play, playing, pause, end, link opened), the position in the video and the chapter,</li>
+      <li>the selected video quality and the language of the interface.</li>
+    </ul>
+    <p>Along with it – and for every view of the start page – the server stores the time, your IP address in shortened form only (IPv4 without the last byte, IPv6 only the first 32 bits), the user name of your access credentials (not the password) and technical details of the connection (e.g. protocol version). Other request headers, such as the browser identification, are not stored. There is no browser fingerprinting and no tracking beyond this site.</p>
+    <p>Purpose: the controller would like to know whether the video was watched, for how long and up to which chapter, in order to gauge interest. The legal basis is the controller's legitimate interest (Art. 6(1)(f) GDPR). The data is analysed only by the controller, not shared and deleted automatically after {{aufbewahrung}} months at the latest.</p>
+
+    <h2>Links to other sites</h2>
+    <p>Sources and references open other websites in a new tab. Only when you click such a link does the other provider learn your IP address; the address of this site is not sent along.</p>
+
+    <h2>Browser storage</h2>
+    <p>If you click “Got it” in the notice at the bottom, your browser remembers this in its local storage (entry <code>videoseite-hinweis</code>) so the notice does not appear again. This entry is never transmitted; you can delete it at any time in your browser settings.</p>
+
+    <h2>Your rights</h2>
+    <p>You have the right of access, rectification, erasure, restriction of processing and objection (Art. 15–21 GDPR). Please use the address given in the imprint. You may also lodge a complaint with a data protection supervisory authority.</p>
+  </section>
+</main>
+</body>
+</html>

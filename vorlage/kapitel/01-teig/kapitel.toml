@@ -1,0 +1,33 @@
+# Kapitel 1: Der Teig. Titel, die vier Zutaten, Kneten. BEISPIEL.
+#
+# Je Satz: text (gesprochen, auch deutscher Untertitel), bild (Szene in grafik.html), fakten (Einträge in
+# fakten.toml), optional doku (Links in die Markdown-Dokumentation, „datei#anker“), en (englischer Untertitel),
+# kurz/kurz_en (Zwischenüberschrift in der Kapitelnavigation der Webseite), pause_danach (Sekunden).
+titel = "Der Teig"
+titel_en = "The Dough"
+
+[[satz]]
+bild = "titel"
+text = "Dieses Beispielvideo zeigt in drei Kapiteln, wie aus vier Zutaten ein Brot wird."
+fakten = ["beispielprojekt", "grundzutaten"]
+kurz = "Worum es geht"
+kurz_en = "What it is about"
+en = "This example video shows in three chapters how four ingredients become a loaf of bread."
+pause_danach = 0.3
+
+[[satz]]
+bild = "zutaten"
+text = "Brotteig besteht aus Mehl, Wasser, Salz und einem Triebmittel, hier Hefe. Unser Rezept nimmt 500 Gramm Mehl und 350 Milliliter Wasser."
+fakten = ["grundzutaten", "rezept-mengen"]
+doku = ["rezept#zutaten"]
+kurz = "Vier Zutaten"
+kurz_en = "Four ingredients"
+en = "Bread dough consists of flour, water, salt and a raising agent, here yeast. Our recipe uses 500 grams of flour and 350 millilitres of water."
+
+[[satz]]
+bild = "kneten"
+text = "Beim Kneten bildet das Klebereiweiß Gluten ein Gerüst im Teig. Es hält später das Gas fest, das den Teig aufgehen lässt."
+fakten = ["gluten"]
+kurz = "Kneten"
+kurz_en = "Kneading"
+en = "Kneading turns the gluten protein into a framework inside the dough. Later, it holds the gas that makes the dough rise."

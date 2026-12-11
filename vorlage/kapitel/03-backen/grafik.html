@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kapitel 3: Backen</title>
+<link rel="stylesheet" href="../../grafik/basis.css">
+<style>
+  #ofen { position: absolute; left: 220px; top: 250px; width: 900px; height: 720px; }
+  .anzeige { position: absolute; left: 1240px; top: 360px; display: flex; flex-direction: column; gap: 40px; }
+  .anzeige .wert { font: 600 120px var(--mono); color: var(--akzent); line-height: 1; }
+  #laib-kruste { position: absolute; left: 160px; top: 330px; width: 840px; height: 532px; }
+  .reaktion { position: absolute; left: 1080px; top: 380px; width: 720px; display: flex; flex-direction: column; gap: 26px; }
+  .reaktion .zeile { font-size: 52px; font-weight: 600; }
+  #laib-ende { position: absolute; left: 260px; top: 380px; width: 720px; height: 456px; }
+  #dampf path { fill: none; stroke: rgba(245, 239, 228, 0.55); stroke-width: 10; stroke-linecap: round; }
+  .gitter { position: absolute; left: 230px; top: 820px; width: 780px; height: 18px; border-radius: 9px; background: repeating-linear-gradient(90deg, #8a7a66 0 14px, transparent 14px 40px); border-top: 6px solid #8a7a66; }
+  .schluss { position: absolute; left: 1140px; top: 400px; width: 640px; display: flex; flex-direction: column; gap: 34px; }
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div class="kapitelmarke">Kapitel 3 · Backen</div>
+  <div class="beispiel">Beispiel</div>
+
+  <section data-szene="ofen">
+    <div class="ueberschrift" data-ein="+0.2">Im Ofen</div>
+    <svg id="ofen" viewBox="0 0 900 720">
+      <rect x="40" y="40" width="820" height="640" rx="40" fill="#3a2c21" stroke="#8a7a66" stroke-width="8"/>
+      <rect x="40" y="40" width="820" height="90" rx="40" fill="#2a2019"/>
+      <circle cx="660" cy="86" r="22" fill="#8a7a66"/><circle cx="760" cy="86" r="22" fill="#8a7a66"/>
+      <rect x="120" y="180" width="660" height="420" rx="26" fill="#1d1712"/>
+      <rect id="glut" x="120" y="180" width="660" height="420" rx="26" fill="#f08a3a" opacity="0"/>
+      <svg id="laib-ofen" x="250" y="330" width="400" height="253"></svg>
+      <rect x="120" y="180" width="660" height="420" rx="26" fill="none" stroke="#bfae98" stroke-width="10"/>
+    </svg>
+    <div class="anzeige">
+      <div><div class="klein">Temperatur</div><div class="wert" id="grad">20 °C</div></div>
+      <div data-ein="0.45"><div class="klein">Backzeit</div><div class="wert">≈ 40 min</div></div>
+    </div>
+  </section>
+
+  <section data-szene="kruste">
+    <div class="ueberschrift" data-ein="+0.2">Die Kruste</div>
+    <svg id="laib-kruste"></svg>
+    <div class="reaktion">
+      <div class="klein" data-ein="0.1">Maillard-Reaktion</div>
+      <div class="zeile" data-ein="0.3">Eiweiß + Zucker</div>
+      <div class="zeile leise" data-ein="0.45">↓ Hitze</div>
+      <div class="zeile akzent" data-ein="0.6">Bräunung und Röstaroma</div>
+    </div>
+  </section>
+
+  <section data-szene="abkuehlen">
+    <div class="ueberschrift" data-ein="+0.2">Auskühlen</div>
+    <svg id="dampf" style="position:absolute;left:380px;top:120px;width:480px;height:300px" viewBox="0 0 480 300">
+      <path d="M120 290 C 90 230, 150 190, 120 130 S 150 40, 120 10"/><path d="M240 290 C 210 230, 270 190, 240 130 S 270 40, 240 10"/><path d="M360 290 C 330 230, 390 190, 360 130 S 390 40, 360 10"/>
+    </svg>
+    <svg id="laib-ende"></svg>
+    <div class="gitter"></div>
+    <div class="schluss">
+      <div class="zeilen" style="position:static">
+        <div class="haken" data-ein="0.15">mindestens 1 Stunde</div>
+        <div class="haken" data-ein="0.3">auf einem Gitter</div>
+      </div>
+      <div class="karte klein" data-ein="0.6">Das ganze Rezept steht in der <span class="akzent">Dokumentation</span> zu diesem Video.</div>
+    </div>
+  </section>
+</div>
+<script src="../../grafik/basis.js"></script>
+<script src="../../grafik/brot.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ofen = B.laib($("laib-ofen"), "ofen"), kruste = B.laib($("laib-kruste"), "kruste"), ende = B.laib($("laib-ende"), "ende");
+  const dampf = [...document.querySelectorAll("#dampf path")];
+
+  window.zeichne = function (t) {
+    // oven heats up to 230 °C, the glow follows; the loaf inside starts to colour
+    const o = B.gesprochen("ofen");
+    const heiss = B.sanft(B.lin(t, o.von, 2.2));
+    $("grad").textContent = `${Math.round(20 + 210 * heiss)} °C`;
+    $("glut").setAttribute("opacity", 0.12 + 0.3 * heiss + 0.03 * Math.sin(t * 5));
+    ofen(0.15 + 0.25 * B.lin(t, o.von, o.bis - o.von));
+    // the crust browns while the sentence runs
+    const k = B.gesprochen("kruste");
+    kruste(0.25 + 0.75 * B.sanft(B.lin(t, k.von, (k.bis - k.von) * 0.85)));
+    // cooling: steam rises and fades out
+    ende(1);
+    const a = B.szene("abkuehlen");
+    dampf.forEach((p, i) => {
+      p.style.strokeDasharray = "60 40";
+      p.style.strokeDashoffset = -((t - a.start) * 70 + i * 30);
+      p.setAttribute("opacity", B.begrenze(1 - (t - a.start - 1) / 8) * (0.6 + 0.4 * Math.sin(t * 2 + i)));
+    });
+  };
+</script>
+</body>
+</html>

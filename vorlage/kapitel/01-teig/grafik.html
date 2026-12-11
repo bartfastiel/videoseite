@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kapitel 1: Der Teig</title>
+<link rel="stylesheet" href="../../grafik/basis.css">
+<style>
+  .titelzeile { position: absolute; left: 0; right: 0; text-align: center; }
+  #laib-titel { position: absolute; left: 660px; top: 540px; width: 600px; height: 380px; }
+  .zutaten { position: absolute; left: 0; right: 0; top: 300px; display: flex; gap: 44px; justify-content: center; }
+  .zutat { width: 360px; height: 470px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding-bottom: 40px; }
+  .zutat svg { width: 220px; height: 220px; margin-bottom: 18px; }
+  .zutat .menge { font: 600 54px var(--mono); color: var(--akzent); }
+  .zutat .name { font-size: 42px; }
+  #teig { position: absolute; left: 460px; top: 250px; width: 1000px; height: 640px; }
+  .hinweis { position: absolute; left: 0; right: 0; bottom: 110px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="buehne">
+  <div class="kapitelmarke">Kapitel 1 · Der Teig</div>
+  <div class="beispiel">Beispiel</div>
+
+  <section data-szene="titel">
+    <div class="titelzeile gross" style="top: 190px" data-ein="+0.2">Wie man Brot backt</div>
+    <div class="titelzeile klein" style="top: 340px" data-ein="+0.8">Vom Teig bis zum fertigen Laib · drei Kapitel</div>
+    <svg id="laib-titel"></svg>
+  </section>
+
+  <section data-szene="zutaten">
+    <div class="ueberschrift" data-ein="+0.2">Vier Zutaten</div>
+    <div class="zutaten">
+      <div class="zutat karte" data-ein="0.05">
+        <svg viewBox="0 0 200 200"><path d="M50 60 Q 40 40 60 30 L 140 30 Q 160 40 150 60 L 165 170 Q 100 190 35 170 Z" fill="#f5efe4"/><path d="M60 30 Q 100 52 140 30" fill="none" stroke="#bfae98" stroke-width="5"/><text x="100" y="128" text-anchor="middle" font-size="30" font-weight="700" fill="#8a7a66" font-family="Segoe UI, sans-serif">MEHL</text></svg>
+        <div class="name">Mehl</div><div class="menge">500 g</div>
+      </div>
+      <div class="zutat karte" data-ein="0.2">
+        <svg viewBox="0 0 200 200"><path d="M100 18 C 64 74, 44 106, 44 134 A 56 56 0 0 0 156 134 C 156 106, 136 74, 100 18 Z" fill="#7fb8d8"/><path d="M76 132 a 26 26 0 0 0 22 28" fill="none" stroke="#d8ecf6" stroke-width="8" stroke-linecap="round"/></svg>
+        <div class="name">Wasser</div><div class="menge">350 ml</div>
+      </div>
+      <div class="zutat karte" data-ein="0.35">
+        <svg viewBox="0 0 200 200"><g fill="#f5efe4"><rect x="40" y="110" width="44" height="44" rx="6" transform="rotate(-12 62 132)"/><rect x="100" y="120" width="40" height="40" rx="6" transform="rotate(18 120 140)"/><rect x="74" y="60" width="38" height="38" rx="6" transform="rotate(8 93 79)"/><rect x="128" y="70" width="30" height="30" rx="5" transform="rotate(-20 143 85)"/></g></svg>
+        <div class="name">Salz</div><div class="menge">10 g</div>
+      </div>
+      <div class="zutat karte" data-ein="0.5">
+        <svg viewBox="0 0 200 200"><rect x="40" y="60" width="120" height="100" rx="14" fill="#e3c77d"/><rect x="40" y="60" width="120" height="26" rx="12" fill="#f0dca0"/><g fill="#b89a4e"><circle cx="70" cy="112" r="6"/><circle cx="104" cy="126" r="5"/><circle cx="132" cy="106" r="6"/><circle cx="88" cy="142" r="4"/></g></svg>
+        <div class="name">Hefe</div><div class="menge">7 g</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-szene="kneten">
+    <div class="ueberschrift" data-ein="+0.2">Kneten</div>
+    <svg id="teig" viewBox="0 0 1000 640"><ellipse id="teigform" cx="500" cy="330" rx="330" ry="200" fill="#ead6ae"/><g id="netz" stroke="#b8692e" stroke-width="5" stroke-linecap="round"></g></svg>
+    <div class="hinweis mittel" data-ein="0.3">Gluten bildet ein <span class="akzent">Gerüst</span> im Teig</div>
+  </section>
+</div>
+<script src="../../grafik/basis.js"></script>
+<script src="../../grafik/brot.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const braeuneTitel = B.laib($("laib-titel"), "titel");
+
+  // gluten network: fixed points inside the dough, joined to their near neighbours; lines appear one by one
+  const zufall = B.zufall(11), punkte = [], linien = [];
+  while (punkte.length < 46) {
+    const x = 500 + (zufall() * 2 - 1) * 290, y = 330 + (zufall() * 2 - 1) * 170;
+    if (((x - 500) / 300) ** 2 + ((y - 330) / 180) ** 2 < 1) punkte.push([x, y]);
+  }
+  punkte.forEach((a, i) => punkte.forEach((b, j) => {
+    if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 120) {
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", a[0]); l.setAttribute("y1", a[1]); l.setAttribute("x2", b[0]); l.setAttribute("y2", b[1]);
+      $("netz").append(l);
+      linien.push({ l, ab: zufall() });
+    }
+  }));
+
+  window.zeichne = function (t) {
+    // title loaf: already baked
+    braeuneTitel(1);
+    // kneading: the dough is pushed and folded, the network grows while the sentence runs
+    const k = B.gesprochen("kneten");
+    const knet = Math.sin(2 * Math.PI * 0.9 * Math.max(0, t - k.von));
+    $("teigform").setAttribute("rx", 330 + 34 * knet);
+    $("teigform").setAttribute("ry", 200 - 22 * knet);
+    const fortschritt = B.lin(t, k.von + 0.3, (k.bis - k.von) * 0.8);
+    $("netz").setAttribute("transform", `translate(500 330) scale(${1 + 0.1 * knet} ${1 - 0.1 * knet}) translate(-500 -330)`);
+    for (const { l, ab } of linien) l.setAttribute("opacity", B.begrenze((fortschritt - ab * 0.85) / 0.15));
+  };
+</script>
+</body>
+</html>
