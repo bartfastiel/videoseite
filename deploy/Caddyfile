@@ -1,0 +1,71 @@
+# Videoseite hinter Caddy – Beispiel. Alles liegt hinter HTTP Basic Auth: ohne Anmeldung gibt es für JEDEN Pfad nur
+# den 401 mit dem Anmeldedialog des Browsers – auch für HTML, CSS, Skripte, Untertitel und Videos.
+#
+# - Benutzer: einer je Empfängergruppe (die Auswertung zeigt je Benutzer, wer wie weit geschaut hat) und einer für
+#   die eigene Kontrolle. Die bcrypt-Hashes kommen aus Umgebungsvariablen (erzeugen: caddy hash-password), nie aus
+#   dem Repository. In einer .env-Datei in einfache Anführungszeichen setzen – wegen der $-Zeichen im Hash.
+# - Messung: /m ist der cookielose Messpunkt der Seite (antwortet 204). Er und die Startseite sind die einzigen
+#   Pfade im Log: Benutzername als user_id, IP gekürzt, keine Kopfzeilen, täglich eine neue Datei, nach 12 Monaten
+#   gelöscht. Genau so steht es im Datenschutzhinweis (website/datenschutz.html, [website] aufbewahrung_monate) –
+#   wer hier etwas ändert, ändert dort den Text.
+# - Cache: Videos tragen einen Fingerabdruck im Namen und dürfen im Browser bleiben; HTML nie; alles andere nur mit
+#   Rückfrage. Keine fremden Quellen, daher default-src 'none'.
+# - Dieselben Kopfzeilen setzt werkzeuge/seite_lokal.py beim lokalen Test – beide zusammen ändern.
+
+(videoseite) {
+	basic_auth bcrypt Videoseite {
+		gast {$VIDEOSEITE_HASH_GAST}
+		ich {$VIDEOSEITE_HASH_ICH}
+	}
+	# without deferral the headers apply immediately and are also sent with the 401
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy same-origin
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	}
+	# removes the Server header from normal responses (the 401 of basic_auth still says "Caddy" – harmless)
+	header -Server
+	@video path /video/*
+	header @video Cache-Control "private, max-age=31536000, immutable"
+	@html path / *.html
+	header @html Cache-Control "no-store"
+	@sonst not path / *.html /video/*
+	header @sonst Cache-Control "private, no-cache"
+	@vtt path *.vtt
+	header @vtt Content-Type "text/vtt; charset=utf-8"
+	@text path / *.html *.css *.js *.json *.vtt *.svg
+	encode @text zstd gzip
+	@keine_messung not path /m / /index.html
+	log_skip @keine_messung
+	log {
+		output file /var/log/caddy/videoseite-messung.log {
+			roll_size 10MiB
+			roll_interval 24h
+			roll_keep 400
+			roll_keep_for 8760h
+		}
+		format filter {
+			request>headers delete
+			request>remote_ip ip_mask 24 32
+			request>client_ip ip_mask 24 32
+			request>remote_port delete
+			resp_headers delete
+		}
+	}
+	handle /m {
+		respond 204
+	}
+	handle {
+		root * /srv/videoseite
+		file_server
+	}
+}
+
+{$VIDEOSEITE_DOMAIN:video.example.org} {
+	import videoseite
+}

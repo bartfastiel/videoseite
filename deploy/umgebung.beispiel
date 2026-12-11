@@ -1,0 +1,11 @@
+# Beispiel für die Umgebung von Caddy (z. B. /etc/caddy/videoseite.env, per EnvironmentFile in systemd oder
+# env_file in Docker Compose). Echte Werte nie ins Repository. Hashes erzeugen mit:  caddy hash-password
+# Einfache Anführungszeichen, weil bcrypt-Hashes $-Zeichen enthalten.
+VIDEOSEITE_DOMAIN=video.example.org
+VIDEOSEITE_HASH_GAST='<Ausgabe von caddy hash-password>'
+VIDEOSEITE_HASH_ICH='<Ausgabe von caddy hash-password>'
+
+# Für werkzeuge/hochladen.py ([ausrollen] server_env), falls die Angaben fürs Impressum auf dem Server liegen sollen:
+IMPRESSUM_NAME='Vorname Nachname'
+IMPRESSUM_ANSCHRIFT='Straße 1|12345 Ort'
+IMPRESSUM_EMAIL='kontakt@example.org'

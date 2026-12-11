@@ -88,7 +88,7 @@ def main() -> None:
         print(f"  ↑ {v} ({(quelle / v).stat().st_size / 1e6:.0f} MB)", flush=True)
         with open(quelle / v, "rb") as f:
             r = subprocess.run(["ssh", host, f"cat > {teil} && mv {teil} {pfad}"], stdin=f,
-                               creationflags=gemeinsam.fensterlos(True))
+                               creationflags=gemeinsam.fensterlos(False), **gemeinsam.erbe_ausgabe({}))
         if r.returncode:
             raise SystemExit(f"Übertragung von {v} fehlgeschlagen")
 
