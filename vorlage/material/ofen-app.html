@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Backofen-App (Beispiel)</title>
+<!-- BEISPIEL: eine kleine Web-Oberfläche, wie sie werkzeuge/ui_aufnahme.py Bild für Bild aufnimmt. Sie benutzt
+     setInterval, requestAnimationFrame und CSS-Übergänge – alles läuft in der Aufnahme nach der virtuellen Uhr. -->
+<style>
+  :root { --grund: #17130f; --karte: #231c16; --linie: #3a2f25; --text: #f5efe4; --leise: #a8998a; --akzent: #f0b35a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--grund); color: var(--text);
+               font: 18px/1.4 "Segoe UI", system-ui, sans-serif; }
+  .app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; padding: 28px 34px; gap: 18px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  header b { font-size: 22px; }
+  .marke { font: 600 13px ui-monospace, Consolas, monospace; letter-spacing: 2px; color: var(--akzent);
+           border: 1.5px solid var(--akzent); border-radius: 7px; padding: 3px 9px; }
+  .mitte { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 18px; padding: 22px 24px;
+           display: flex; flex-direction: column; gap: 10px; }
+  .karte small { color: var(--leise); text-transform: uppercase; letter-spacing: 1.5px; font-size: 13px; }
+  .gross { font: 600 64px ui-monospace, Consolas, monospace; color: var(--akzent); }
+  .balken { height: 12px; border-radius: 6px; background: var(--linie); overflow: hidden; }
+  .balken i { display: block; height: 100%; width: 0; background: var(--akzent); transition: width 0.6s ease; }
+  .meldung { justify-self: center; padding: 10px 18px; border-radius: 999px; background: #2f5d3a; color: #e8f6ea;
+             opacity: 0; transform: translateY(12px); transition: opacity 0.5s, transform 0.5s; }
+  .meldung.da { opacity: 1; transform: none; }
+  .punkt { width: 12px; height: 12px; border-radius: 50%; background: var(--akzent); display: inline-block;
+           animation: puls 1.2s ease-in-out infinite alternate; margin-right: 8px; }
+  @keyframes puls { from { opacity: 0.3; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><b><span class="punkt"></span>Backofen</b><span class="marke">BEISPIEL</span></header>
+  <div class="mitte">
+    <div class="karte"><small>Temperatur</small><div class="gross" id="grad">20 °C</div>
+      <div class="balken"><i id="heiz"></i></div><small id="ziel">Ziel 230 °C · Ober-/Unterhitze</small></div>
+    <div class="karte"><small>Backzeit</small><div class="gross" id="uhr">40:00</div>
+      <div class="balken"><i id="zeit"></i></div><small>startet nach dem Vorheizen</small></div>
+  </div>
+  <div class="meldung" id="meldung">Vorgeheizt – Brot einschieben</div>
+</div>
+<script>
+  "use strict";
+  // The demo oven heats in a few seconds (instead of 15 minutes) and then counts the baking time down.
+  const ZIEL = 230, BACKZEIT = 40 * 60;
+  let grad = 20, rest = BACKZEIT, laeuft = false;
+  const $ = (id) => document.getElementById(id);
+  setInterval(() => {
+    if (grad < ZIEL) {
+      grad = Math.min(ZIEL, grad + 7 + Math.random() * 3);
+      $("grad").textContent = `${Math.round(grad)} °C`;
+      $("heiz").style.width = `${(grad - 20) / (ZIEL - 20) * 100}%`;
+      if (grad >= ZIEL) { $("meldung").classList.add("da"); setTimeout(() => { laeuft = true; }, 800); }
+    }
+  }, 100);
+  setInterval(() => {
+    if (!laeuft || rest <= 0) return;
+    rest -= 1;
+    $("uhr").textContent = `${String(Math.floor(rest / 60)).padStart(2, "0")}:${String(rest % 60).padStart(2, "0")}`;
+    $("zeit").style.width = `${(1 - rest / BACKZEIT) * 100}%`;
+  }, 1000);
+</script>
+</body>
+</html>

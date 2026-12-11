@@ -14,6 +14,7 @@ import base64
 import email.utils
 import json
 import mimetypes
+import os
 import secrets
 import sys
 import threading
@@ -24,6 +25,7 @@ from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gemeinsam  # noqa: E402
+import hochladen  # noqa: E402
 
 # Same headers as deploy/Caddyfile – keep both in sync.
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; "
@@ -121,6 +123,15 @@ class Seite(BaseHTTPRequestHandler):
             return
         if datei.suffix == ".html":
             cache = "no-store"
+            if not nur_kopf:  # legal pages: the same values hochladen.py inserts, or visible placeholders
+                text = datei.read_text(encoding="utf-8")
+                if "<!--NAME-->" in text or "<!--ANSCHRIFT-->" in text:
+                    werte = {f: os.environ.get(f) or f"[{f}]" for f in hochladen.FELDER}
+                    text = hochladen.einsetzen(text, werte)
+                inhalt = text.encode("utf-8")
+                self.antworten(200, {"Content-Type": TYPEN[".html"], "Cache-Control": cache}, inhalt)
+                self.protokollieren(benutzer, 200, len(inhalt), beginn)
+                return
         elif pfad.startswith("/video/"):
             cache = "private, max-age=31536000, immutable"  # file names carry a fingerprint
         else:

@@ -14,6 +14,8 @@
   #laib-ende { position: absolute; left: 260px; top: 380px; width: 720px; height: 456px; }
   #dampf path { fill: none; stroke: rgba(245, 239, 228, 0.55); stroke-width: 10; stroke-linecap: round; }
   .gitter { position: absolute; left: 230px; top: 820px; width: 780px; height: 18px; border-radius: 9px; background: repeating-linear-gradient(90deg, #8a7a66 0 14px, transparent 14px 40px); border-top: 6px solid #8a7a66; }
+  .app { position: absolute; left: 1160px; top: 330px; width: 640px; height: 480px; border-radius: 22px; display: none;
+         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); border: 2px solid #5a4a3a; }
   .schluss { position: absolute; left: 1140px; top: 400px; width: 640px; display: flex; flex-direction: column; gap: 34px; }
 </style>
 </head>
@@ -37,6 +39,8 @@
       <div><div class="klein">Temperatur</div><div class="wert" id="grad">20 °C</div></div>
       <div data-ein="0.45"><div class="klein">Backzeit</div><div class="wert">≈ 40 min</div></div>
     </div>
+    <!-- optional: frame sequence of the example app (werkzeuge/ui_aufnahme.py), replaces the drawn display -->
+    <img id="app" class="app" alt="">
   </section>
 
   <section data-szene="kruste">
@@ -72,6 +76,11 @@
   const $ = (id) => document.getElementById(id);
   const ofen = B.laib($("laib-ofen"), "ofen"), kruste = B.laib($("laib-kruste"), "kruste"), ende = B.laib($("laib-ende"), "ende");
   const dampf = [...document.querySelectorAll("#dampf path")];
+  const app = (window.VIDEO && window.VIDEO.folgen || {})["ofen-app"];
+  if (app) {
+    $("app").style.display = "block";
+    document.querySelector(".anzeige").style.display = "none";
+  }
 
   window.zeichne = function (t) {
     // oven heats up to 230 °C, the glow follows; the loaf inside starts to colour
@@ -91,6 +100,8 @@
       p.style.strokeDashoffset = -((t - a.start) * 70 + i * 30);
       p.setAttribute("opacity", B.begrenze(1 - (t - a.start - 1) / 8) * (0.6 + 0.4 * Math.sin(t * 2 + i)));
     });
+    // the recorded app runs in real time from the start of the oven scene
+    if (app) return B.folge($("app"), app, t, B.szene("ofen").start, B.szene("ofen").ende);
   };
 </script>
 </body>

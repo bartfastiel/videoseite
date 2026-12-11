@@ -37,8 +37,10 @@ LAUTHEIT = "I=-16:TP=-1.5:LRA=11"  # EBU R128 target for every sentence (−16 L
 STATUS_WERTE = ("belegt", "eigen", "teilweise", "geplant", "annahme")
 # A sentence that uses a fact with status "geplant" or "annahme" must say so in its own words.
 KENNWOERTER = {
-    "geplant": ("geplant", "soll", "sollen", "wird", "werden", "künftig", "später", "demnächst", "vorgesehen"),
-    "annahme": ("annahme", "schätz", "etwa", "rund", "ungefähr", "vermutlich", "voraussichtlich", "ca.", "gut ", "knapp"),
+    "geplant": ("geplant", "soll ", "sollen", "künftig", "später", "demnächst", "vorgesehen", "noch nicht", "in arbeit",
+                "nächste", "plan", "will ", "wollen"),
+    "annahme": ("annahme", "angenommen", "schätz", "etwa", "rund ", "ungefähr", "vermutlich", "voraussichtlich", "ca.",
+                "grob", "knapp", "erwartet", "dürfte"),
 }
 
 OHNE_FENSTER = getattr(subprocess, "CREATE_NO_WINDOW", 0)

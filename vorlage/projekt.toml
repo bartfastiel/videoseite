@@ -37,13 +37,14 @@ hoster = "[Hoster eintragen, z. B. Name und Standort des Rechenzentrums]"
 aufbewahrung_monate = 12      # muss zur Log-Aufbewahrung im Caddyfile passen (roll_keep_for)
 
 [ausrollen]
-# Ziel für website/hochladen.py (ssh-Alias aus ~/.ssh/config, Ordner auf dem Server, öffentliche Adresse)
+# Ziel für werkzeuge/hochladen.py (ssh-Alias aus ~/.ssh/config, Ordner auf dem Server, öffentliche Adresse)
 ssh = ""
 ziel = ""
 url = ""
+server_env = ""   # optional: .env auf dem Server mit IMPRESSUM_NAME, IMPRESSUM_ANSCHRIFT, IMPRESSUM_EMAIL
 
 [messung]
-# Für website/auswertung.py: Log-Ordner auf dem Server (oder lokal mit --log) und eigene Benutzer, die die
+# Für werkzeuge/auswertung.py: Log-Ordner auf dem Server (oder lokal mit --log) und eigene Benutzer, die die
 # Auswertung standardmäßig ausblendet (eigene Kontrolle).
 ssh = ""
 logs = ""
@@ -52,3 +53,14 @@ eigene_benutzer = ["ich"]
 [pruefung]
 dauer = [30, 300]   # erlaubte Gesamtdauer in Sekunden
 verboten = []       # Wörter, die nirgends im Projekt stehen dürfen (z. B. interne Namen)
+
+# Optional: Web-Oberflächen Bild für Bild aufnehmen (python werkzeuge/ui_aufnahme.py [--final]). Kapitel 3 zeigt
+# die Folge „ofen-app“, sobald es sie gibt – sonst die gezeichnete Anzeige. Das ist ein Beispiel für eigene Apps.
+[[aufnahme]]
+name = "ofen-app"
+seite = "material/ofen-app.html"
+groesse = [800, 600]        # CSS-Pixel der Seite
+anzeige_breite = 640        # Breite in der 1920 px breiten Grafik
+vorlauf = 0.3
+dauer = 8
+fps = 30
