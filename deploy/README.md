@@ -39,9 +39,16 @@ services:
       - /srv/videoseite:/srv/videoseite:ro
       - /var/log/caddy:/var/log/caddy
       - caddy_data:/data
+    logging:                     # error output of Caddy: limited and overwritten, as the privacy notice says
+      driver: local
+      options: { max-size: "10m", max-file: "3" }
 volumes:
   caddy_data:
 ```
+
+Ohne Docker (systemd): Die Fehlermeldungen von Caddy landen im Journal; dessen Größe begrenzt `SystemMaxUse=` in
+`/etc/systemd/journald.conf`. Der Datenschutzhinweis sagt, dass sie begrenzt und laufend überschrieben werden – das
+muss auf dem Server auch so eingestellt sein.
 
 ## 3. Projekt eintragen
 

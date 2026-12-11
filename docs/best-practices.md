@@ -27,7 +27,9 @@ Erfahrungen aus echten Videoseiten. Die Werkzeuge setzen das meiste davon bereit
   macht pro Bild einen Screenshot. Kein Ruckeln, keine verpassten Bilder, jede Auflösung, jeder Lauf identisch.
   Echte Web-Oberflächen nimmt `ui_aufnahme.py` genauso auf – mit virtueller Uhr für Timer, Animationen und Zufall.
 - **Gleiche Grafik für Vorschau und 4K:** Die Bühne ist immer 1920 × 1080 CSS-Pixel und wird nur skaliert.
-- **Obere rechte Ecke frei lassen.** Dort legt die Webseite Quellen und Doku-Links über das Video.
+- **Obere rechte Ecke und unteren Rand frei lassen.** Oben rechts legt die Webseite Quellen und Doku-Links über
+  das Video, unten liegen Steuerleiste und Untertitel (auf dem Telefon ein Viertel der Bildhöhe). Wichtiges –
+  auch ein Hinweis wie „Beispiel“ – gehört nach oben links oder in die Mitte.
 - **Raster für Kapitellängen:** Jedes Kapitel wird auf 0,2 s aufgerundet – ganze Bilder bei 25, 30, 50 und 60 Bildern/s,
   damit Ton und Bild beim Aneinanderhängen nicht auseinanderlaufen.
 

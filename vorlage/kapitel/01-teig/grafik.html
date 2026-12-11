@@ -12,14 +12,14 @@
   .zutat svg { width: 220px; height: 220px; margin-bottom: 18px; }
   .zutat .menge { font: 600 54px var(--mono); color: var(--akzent); }
   .zutat .name { font-size: 42px; }
-  #teig { position: absolute; left: 460px; top: 250px; width: 1000px; height: 640px; }
-  .hinweis { position: absolute; left: 0; right: 0; bottom: 110px; text-align: center; }
+  #teig { position: absolute; left: 160px; top: 250px; width: 1000px; height: 640px; }
+  /* beside the dough, not at the bottom: there the player shows its controls and subtitles */
+  .hinweis { position: absolute; left: 1100px; top: 520px; width: 680px; line-height: 1.3; }
 </style>
 </head>
 <body>
 <div id="buehne">
-  <div class="kapitelmarke">Kapitel 1 · Der Teig</div>
-  <div class="beispiel">Beispiel</div>
+  <div class="kapitelmarke">Kapitel 1 · Der Teig<span class="beispiel">Beispiel</span></div>
 
   <section data-szene="titel">
     <div class="titelzeile gross" style="top: 190px" data-ein="+0.2">Wie man Brot backt</div>

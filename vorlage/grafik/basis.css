@@ -38,7 +38,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--grun
 .einblendung { position: absolute; font-size: 44px; font-weight: 600; padding: 18px 30px; border-radius: 16px; background: rgba(29, 23, 18, 0.88); border: 1px solid rgba(240, 179, 90, 0.35); }
 /* Marke „Beispiel“: Beispieldaten sind immer als solche gekennzeichnet. Unten links, weil die Webseite oben rechts
    Quellen und Doku-Links über das Video legt – diese Ecke im Bild frei lassen. */
-.beispiel { position: absolute; left: 80px; bottom: 60px; font: 600 24px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--akzent); border: 2px solid var(--akzent); border-radius: 10px; padding: 6px 14px; }
+/* example badge next to the chapter mark: the player covers the bottom with its controls and the top right with
+   source links, the top left stays visible */
+.beispiel { display: inline-block; margin-left: 28px; vertical-align: 2px; font: 600 20px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--akzent); border: 2px solid var(--akzent); border-radius: 8px; padding: 2px 12px; }
 .zeilen { position: absolute; display: flex; flex-direction: column; gap: 26px; }
 .zeilen > div { font-size: 46px; display: flex; align-items: center; gap: 22px; }
 .haken::before { content: ""; width: 26px; height: 14px; border-left: 5px solid var(--gruen); border-bottom: 5px solid var(--gruen); transform: rotate(-45deg) translateY(-6px); flex: none; }

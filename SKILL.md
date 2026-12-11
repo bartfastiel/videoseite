@@ -59,7 +59,8 @@ python <skill>/werkzeuge/neu.py <projekt> "Titel des Videos"
 
 Je Kapitel `grafik.html` mit einer `<section data-szene="…">` je `bild` (siehe `docs/formate.md`). Gemeinsames in
 `grafik/` (Farben in `basis.css`). Die Grafik hängt nur von der Zeit ab: feste Zufallssaat, keine Timer, keine
-CSS-Animationen. Die obere rechte Ecke frei lassen (dort erscheinen auf der Webseite die Quellen).
+CSS-Animationen. Die obere rechte Ecke frei lassen (dort erscheinen auf der Webseite die Quellen), ebenso den
+unteren Rand (Steuerleiste und Untertitel des Players).
 
 ```sh
 python <skill>/werkzeuge/schau.py --projekt <projekt> 02     # Echtzeit-Vorschau mit Ton im Browser, ohne Rendern
