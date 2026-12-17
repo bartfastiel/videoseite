@@ -1,19 +1,20 @@
 <!doctype html><meta charset=utf-8><title>Kamera-Prompter</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#e8eef3;font:16px 'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;height:100vh;overflow:hidden}
-#prompt{width:100%;padding:18px 6vw 10px;text-align:center;font-size:clamp(30px,3.6vw,58px);line-height:1.25;font-weight:600;min-height:3.2em}
+#prompt{flex:none;width:100%;padding:18px 6vw 10px;text-align:center;font-size:clamp(30px,3.6vw,58px);line-height:1.25;font-weight:600;min-height:3.2em}
 #prompt .naechst{display:block;font-size:.5em;color:#7f8c97;font-weight:400;margin-top:.3em}
-#mitte{flex:1;display:flex;gap:16px;align-items:center;min-height:0;padding:0 16px 10px}
-canvas{height:100%;max-height:calc(100vh - 230px);background:#000;border:2px solid #222;cursor:crosshair}
+#mitte{flex:1;display:flex;gap:16px;min-height:0;width:100%;padding:0 16px 10px}
+#bild{flex:1;min-width:120px;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{width:auto;height:auto;max-width:100%;max-height:100%;background:#000;border:2px solid #222;cursor:crosshair}
 .rec canvas{border-color:#e33}
-#seite{width:280px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+#seite{flex:none;width:280px;overflow-y:auto;align-self:center;max-height:100%;display:flex;flex-direction:column;gap:8px;font-size:14px}
 label{display:flex;justify-content:space-between;gap:8px}select,input[type=range]{width:150px}
 button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #345;background:#16202b;color:#e8eef3;cursor:pointer}
 #status{font-family:Consolas,monospace;font-size:13px;color:#9fb;white-space:pre-wrap}
 .punkt{display:inline-block;width:12px;height:12px;border-radius:50%;background:#555;margin-right:6px}.rec .punkt{background:#e33}
 </style>
 <div id=prompt>Lade …</div>
-<div id=mitte><canvas id=c width=1080 height=1350></canvas>
+<div id=mitte><div id=bild><canvas id=c width=1080 height=1350></canvas></div>
 <div id=seite>
  <div><span class=punkt></span><b id=nr></b></div>
  <label>Kamera <select id=kam></select></label>
