@@ -22,3 +22,8 @@ vorlage/text-anmerkungen.md
 .env.*
 *.local.toml
 impressum.local.*
+
+# Kamera-Prompter: eigene Video-Takes und Montagen
+takes/
+montage.mp4
+montage.srt

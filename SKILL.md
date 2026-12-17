@@ -1,6 +1,6 @@
 ---
 name: videoseite
-description: Baut zu einem beliebigen Thema eine passwortgeschützte Videoseite – ein Kapitelvideo aus einem Drehbuch (Sätze, Grafik-Szenen, Faktentabelle mit Quellen), vertont per TTS (Piper, ElevenLabs) oder mit eigener Stimme über einen Teleprompter, Untertitel Deutsch/Englisch, Quellen- und Doku-Links zeitgenau klickbar über dem Video, Markdown-Dokumentation als Zusatzkapitel, Basic Auth vor allem und eine cookielose Messung je Benutzer. Verwenden, wenn jemand ein erklärendes Video, Präsentationsvideo, Pitch- oder Schulungsvideo mit Webseite bauen, ein bestehendes Videoprojekt weiterbauen, Text einsprechen, die Seite ausrollen oder auswerten will („mach ein Video zu …“, „Videoseite“, „Kapitelvideo“, „Teleprompter“, „wer hat das Video angesehen?“).
+description: Baut zu einem beliebigen Thema eine passwortgeschützte Videoseite – ein Kapitelvideo aus einem Drehbuch (Sätze, Grafik-Szenen, Faktentabelle mit Quellen), vertont per TTS (Piper, ElevenLabs) oder mit eigener Stimme über einen Teleprompter, Untertitel Deutsch/Englisch, Quellen- und Doku-Links zeitgenau klickbar über dem Video, Markdown-Dokumentation als Zusatzkapitel, Basic Auth vor allem und eine cookielose Messung je Benutzer. Verwenden, wenn jemand ein erklärendes Video, Präsentationsvideo, Pitch- oder Schulungsvideo mit Webseite bauen, ein bestehendes Videoprojekt weiterbauen, Text einsprechen, die Seite ausrollen oder auswerten will („mach ein Video zu …“, „Videoseite“, „Kapitelvideo“, „Teleprompter“, „mit mir vor dem Greenscreen“, „Video-Beitrag mit mir im Bild“, „wer hat das Video angesehen?“).
 ---
 
 # Videoseite
@@ -92,6 +92,17 @@ Textänderungen aus dem Teleprompter landen in `text-aenderungen.md` und setzen 
 `kurz`, `kurz_en` nachziehen und die Markierung entfernen; Anmerkungen stehen in `text-anmerkungen.md` und sind
 Arbeitsaufträge. Wenn alles eingesprochen ist: `[stimme] art = "eigene"`.
 
+### 5b. Selbst ins Bild (optional): Kamera-Prompter mit Greenscreen
+
+```sh
+python <skill>/werkzeuge/kamera/server.py  --skript <text.md|kapitel.toml> --ziel <ordner> --hintergrund <video|bild>
+python <skill>/werkzeuge/kamera/montage.py --ziel <ordner> --hintergrund <video|bild>
+```
+
+Nimmt die Person Satz für Satz mit Kamera (bis 4K, roh) und Ton auf, Vorschau freigestellt über dem Hintergrund im
+Zielformat (4:5, 9:16, 16:9); die Montage stellt in voller Qualität frei (Grünstich-Regler) und schreibt
+`montage.mp4` und `montage.srt`. Details: [`docs/kamera.md`](docs/kamera.md).
+
 ### 6. Endbau
 
 ```sh
@@ -148,6 +159,7 @@ Je Benutzer: Aufrufe, Sitzungen, geschaute Minuten, Kapitel, bis zum Ende, geöf
 | `baue.py` | Ton → Grafik → Kapitel → Gesamtvideo (`--final`, `--neu`, `--stimme`) |
 | `ui_aufnahme.py` | Web-Oberflächen Bild für Bild mit virtueller Zeit aufnehmen |
 | `aufnahme/server.py` | Teleprompter zum Selbst-Einsprechen |
+| `kamera/server.py`, `kamera/montage.py` | Kamera-Prompter mit Greenscreen-Vorschau, Montage über einem Hintergrund |
 | `baue_website.py` | Webseite aus dem Video bauen |
 | `seite_lokal.py` | Webseite lokal wie hinter Caddy (Basic Auth, Header, Log) |
 | `pruefe_seite.py` | Webseite im Browser prüfen, Screenshots |

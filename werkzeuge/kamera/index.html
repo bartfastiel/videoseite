@@ -1,0 +1,113 @@
+<!doctype html><meta charset=utf-8><title>Kamera-Prompter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#e8eef3;font:16px 'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;height:100vh;overflow:hidden}
+#prompt{width:100%;padding:18px 6vw 10px;text-align:center;font-size:clamp(30px,3.6vw,58px);line-height:1.25;font-weight:600;min-height:3.2em}
+#prompt .naechst{display:block;font-size:.5em;color:#7f8c97;font-weight:400;margin-top:.3em}
+#mitte{flex:1;display:flex;gap:16px;align-items:center;min-height:0;padding:0 16px 10px}
+canvas{height:100%;max-height:calc(100vh - 230px);background:#000;border:2px solid #222;cursor:crosshair}
+.rec canvas{border-color:#e33}
+#seite{width:280px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+label{display:flex;justify-content:space-between;gap:8px}select,input[type=range]{width:150px}
+button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #345;background:#16202b;color:#e8eef3;cursor:pointer}
+#status{font-family:Consolas,monospace;font-size:13px;color:#9fb;white-space:pre-wrap}
+.punkt{display:inline-block;width:12px;height:12px;border-radius:50%;background:#555;margin-right:6px}.rec .punkt{background:#e33}
+</style>
+<div id=prompt>Lade …</div>
+<div id=mitte><canvas id=c width=1080 height=1350></canvas>
+<div id=seite>
+ <div><span class=punkt></span><b id=nr></b></div>
+ <label>Kamera <select id=kam></select></label>
+ <label>Mikrofon <select id=mic></select></label>
+ <label>Format <select id=fmt><option value="1080x1350">4:5 Feed</option><option value="1080x1920">9:16</option><option value="1920x1080">16:9</option></select></label>
+ <label>Schlüsselfarbe <input id=farbe type=color value="#00b140"></label>
+ <label>Toleranz <input id=tol type=range min=0.05 max=0.6 step=0.01 value=0.22></label>
+ <label>Weichheit <input id=weich type=range min=0.01 max=0.3 step=0.01 value=0.08></label>
+ <label title="Grünstich an Haaren und Kanten entfernen">Grünstich weg <input id=spill type=range min=0 max=1 step=0.01 value=0.85></label>
+ <label>Größe <input id=gr type=range min=0.3 max=1.6 step=0.01 value=0.75></label>
+ <label>Spiegeln <input id=spiegel type=checkbox checked></label>
+ <small>Klick ins Bild: Grün aufnehmen (mit Shift). Ziehen: dich verschieben.<br>
+ Leertaste: Aufnahme an/aus · ←/→: Satz · B: letzten Take abspielen</small>
+ <button id=probe>Letzten Take abspielen</button>
+ <div id=status></div>
+</div></div>
+<video id=cam muted playsinline hidden></video><video id=bg muted loop playsinline hidden></video><img id=bgimg hidden>
+<script>
+const $=id=>document.getElementById(id),C=$('c'),gl=C.getContext('webgl2',{preserveDrawingBuffer:false});
+let saetze=[],i=0,stream,rec,teile=[],start=0,letzter=null,hatBg=false;
+const S=JSON.parse(localStorage.kp||'{}');const L={x:.5,y:1,...S.lage};
+for(const k of['farbe','tol','weich','spill','gr','fmt'])if(S[k]!=null)$(k).value=S[k];if(S.spiegel!=null)$('spiegel').checked=S.spiegel;
+const merke=()=>{localStorage.kp=JSON.stringify({farbe:$('farbe').value,tol:$('tol').value,weich:$('weich').value,spill:$('spill').value,gr:$('gr').value,fmt:$('fmt').value,spiegel:$('spiegel').checked,lage:L})};
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',merke));
+
+// --- WebGL: Hintergrund (cover) + gekeyte Kamera -------------------------------------------------------------
+const vs=`#version 300 es
+in vec2 p;out vec2 uv;uniform vec4 r;void main(){uv=p;gl_Position=vec4((r.xy+p*r.zw)*2.-1.,0,1);gl_Position.y*=-1.;}`;
+const fs=`#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform vec3 k;uniform vec2 tw;uniform int key;uniform vec4 crop;uniform float sp;uniform float ds;
+vec2 cc(vec3 c){return vec2(-.169*c.r-.331*c.g+.5*c.b,.5*c.r-.419*c.g-.081*c.b);}
+void main(){vec2 u=crop.xy+uv*crop.zw;if(sp>.5)u.x=crop.x+crop.z-(u.x-crop.x);vec4 c=texture(t,u);
+ if(key==1){float d=distance(cc(c.rgb),cc(k));float a=smoothstep(tw.x,tw.x+tw.y,d);
+  float g=c.g-max(c.r,c.b);if(g>0.){c.g-=g*ds;c.rb+=g*ds*.15;}o=vec4(c.rgb,a);}else o=c;}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+const lp=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(P,n),tex=[gl.createTexture(),gl.createTexture()];
+tex.forEach(t=>{gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)});
+gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const hex=h=>[1,3,5].map(j=>parseInt(h.substr(j,2),16)/255);
+function zeichne(quelle,t,w,h,rect,key){if(!w)return;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,quelle);
+ // cover-Zuschnitt auf das Seitenverhältnis des Zielrechtecks
+ const ra=rect[2]*C.width/(rect[3]*C.height),qa=w/h;let cr=qa>ra?[(1-ra/qa)/2,0,ra/qa,1]:[0,(1-qa/ra)/2,1,qa/ra];
+ if(key)cr=[0,0,1,1];
+ gl.uniform4fv(U('r'),rect);gl.uniform4fv(U('crop'),cr);gl.uniform1i(U('key'),key);gl.uniform1f(U('sp'),key&&$('spiegel').checked?1:0);
+ gl.uniform3fv(U('k'),hex($('farbe').value));gl.uniform2f(U('tw'),+$('tol').value,+$('weich').value);gl.uniform1f(U('ds'),+$('spill').value);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function personRect(){const v=$('cam'),g=+$('gr').value,h=g*.62,w=h*(v.videoWidth/v.videoHeight||16/9)*C.height/C.width;return[L.x-w/2,L.y-h,w,h]}
+function schleife(){const[w,h]=$('fmt').value.split('x').map(Number);if(C.width!==w){C.width=w;C.height=h}
+ gl.viewport(0,0,C.width,C.height);gl.clearColor(.04,.06,.08,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ const b=$('bg'),bi=$('bgimg');if(hatBg){if(b.videoWidth)zeichne(b,tex[0],b.videoWidth,b.videoHeight,[0,0,1,1],0);else if(bi.naturalWidth)zeichne(bi,tex[0],bi.naturalWidth,bi.naturalHeight,[0,0,1,1],0)}
+ const v=$('cam');if(v.videoWidth)zeichne(v,tex[1],v.videoWidth,v.videoHeight,personRect(),1);requestAnimationFrame(schleife)}
+
+// --- Ziehen / Farbe aufnehmen ------------------------------------------------------------------------------------
+let zieh=null;C.onpointerdown=e=>{const r=C.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(e.shiftKey){const v=$('cam'),q=new OffscreenCanvas(v.videoWidth,v.videoHeight),k=q.getContext('2d');k.drawImage(v,0,0);const pr=personRect();
+  let u=(x-pr[0])/pr[2];if($('spiegel').checked)u=1-u;const d=k.getImageData(Math.max(0,Math.min(v.videoWidth-1,u*v.videoWidth))|0,Math.max(0,Math.min(v.videoHeight-1,(y-pr[1])/pr[3]*v.videoHeight))|0,1,1).data;
+  $('farbe').value='#'+[...d].slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join('');merke();return}
+ zieh={x,y,lx:L.x,ly:L.y};C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(!zieh)return;const r=C.getBoundingClientRect();L.x=zieh.lx+(e.clientX-r.left)/r.width-zieh.x;L.y=zieh.ly+(e.clientY-r.top)/r.height-zieh.y};
+C.onpointerup=()=>{zieh=null;merke()};
+
+// --- Geräte, Kamera in voller Auflösung -------------------------------------------------------------------------
+async function oeffne(){stream?.getTracks().forEach(t=>t.stop());
+ stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:$('kam').value||undefined,width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},
+  audio:{deviceId:$('mic').value||undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,sampleRate:48000}});
+ $('cam').srcObject=stream;await $('cam').play();const s=stream.getVideoTracks()[0].getSettings();status(`Kamera ${s.width}×${s.height} @ ${Math.round(s.frameRate)} fps`)}
+async function geraete(){const d=await navigator.mediaDevices.enumerateDevices();
+ for(const[sel,art]of[['kam','videoinput'],['mic','audioinput']]){const alt=$(sel).value||S[sel];$(sel).innerHTML=d.filter(x=>x.kind===art).map(x=>`<option value="${x.deviceId}">${x.label||art}</option>`).join('');
+  const brio=[...$(sel).options].find(o=>/BRIO/i.test(o.text));if(alt&&[...$(sel).options].some(o=>o.value===alt))$(sel).value=alt;else if(brio)$(sel).value=brio.value}}
+['kam','mic'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).value;localStorage.kp=JSON.stringify({...JSON.parse(localStorage.kp||'{}'),[k]:$(k).value});oeffne()}));
+
+// --- Aufnahme: rohes Kamerabild + Ton, hohe Bitrate --------------------------------------------------------------
+const TYP=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+function status(t){$('status').textContent=t}
+function zeige(){const s=saetze[i]??'';$('prompt').innerHTML=`${s}<span class=naechst>${saetze[i+1]??'— Ende —'}</span>`;$('nr').textContent=`Satz ${i+1} / ${saetze.length}`}
+function umschalten(){if(rec&&rec.state==='recording'){rec.stop();return}
+ teile=[];rec=new MediaRecorder(stream,{mimeType:TYP,videoBitsPerSecond:60e6,audioBitsPerSecond:256e3});
+ rec.ondataavailable=e=>e.data.size&&teile.push(e.data);const satz=i,s=stream.getVideoTracks()[0].getSettings();
+ rec.onstop=async()=>{document.body.classList.remove('rec');const blob=new Blob(teile,{type:TYP}),ext=TYP.startsWith('video/mp4')?'mp4':'webm';
+  letzter=URL.createObjectURL(blob);status('Speichere …');
+  const info={satz:satz+1,text:saetze[satz],dauer:(performance.now()-start)/1000,breite:s.width,hoehe:s.height,fps:s.frameRate,format:$('fmt').value,
+   farbe:$('farbe').value,toleranz:+$('tol').value,weichheit:+$('weich').value,gruenstich:+$('spill').value,lage:personRect(),spiegeln:$('spiegel').checked};
+  const r=await fetch(`/api/take?satz=${satz}&ext=${ext}`,{method:'POST',body:blob,headers:{'X-Info':JSON.stringify(info)}}).then(r=>r.json());
+  status(`Gespeichert ${r.name}.${ext} (${r.mb} MB, ${info.dauer.toFixed(1)} s, ${s.width}×${s.height})`);if(i===satz&&i<saetze.length-1){i++;zeige()}};
+ rec.start(1000);start=performance.now();document.body.classList.add('rec');status('● Aufnahme … (Leertaste stoppt)')}
+$('probe').onclick=()=>{if(letzter)window.open(letzter)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.code==='Space'){e.preventDefault();umschalten()}else if(e.key==='ArrowRight'&&rec?.state!=='recording'){i=Math.min(saetze.length-1,i+1);zeige()}
+ else if(e.key==='ArrowLeft'&&rec?.state!=='recording'){i=Math.max(0,i-1);zeige()}else if(e.key==='b'||e.key==='B')$('probe').click()});
+
+(async()=>{const d=await fetch('/api/skript').then(r=>r.json());saetze=d.saetze;hatBg=d.hintergrund;zeige();
+ if(hatBg){const r=await fetch('/hintergrund');const t=r.headers.get('content-type')||'',u=URL.createObjectURL(await r.blob());if(t.startsWith('image'))$('bgimg').src=u;else{$('bg').src=u;$('bg').play()}}
+ await navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(s=>s.getTracks().forEach(t=>t.stop()));await geraete();await oeffne();schleife()})()
+ .catch(e=>status('Fehler: '+e));
+</script>

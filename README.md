@@ -11,6 +11,9 @@ ein Kapitelvideo und daraus eine private Webseite wird – zu einem beliebigen T
   in jeder Auflösung bis 4K, das Timing folgt der Stimme. Nur geänderte Kapitel werden neu gebaut.
 - **Stimme:** Piper (lokal, kostenlos), ElevenLabs oder die eigene Stimme über einen Teleprompter im Browser mit
   Karaoke im Original-Tempo, Längenvergleich, Textänderung und schonender Nachbearbeitung (−16 LUFS).
+- **Selbst ins Bild:** Kamera-Prompter nimmt dich Satz für Satz in bis zu 4K auf, zeigt dich live vor dem
+  Greenscreen freigestellt über dem Hintergrund (4:5, 9:16, 16:9) und montiert danach in voller Qualität
+  ([docs/kamera.md](docs/kamera.md)).
 - **Webseite:** eigener Player mit Kapiteln, Untertiteln Deutsch/Englisch nach Browsersprache, Quellen und
   Doku-Links zeitgenau klickbar über dem Video (auch im Vollbild), Markdown-Dokumentation als Zusatzkapitel,
   Sprunglinks, mehrere Qualitätsstufen, strenge CSP, keine fremden Quellen.
@@ -64,6 +67,7 @@ Webseite → Passwortschutz und Ausrollen → Auswertung.
 | `SKILL.md` | Anleitung für Claude Code |
 | `werkzeuge/` | alle Werkzeuge (Python, Standardbibliothek; Piper optional in `.venv`) |
 | `werkzeuge/aufnahme/` | Teleprompter (lokaler Server und Oberfläche) |
+| `werkzeuge/kamera/` | Kamera-Prompter mit Greenscreen und Montage |
 | `website/` | Vorlage der Webseite (Player, Quellen, Doku-Seiten, Impressum, Datenschutz) |
 | `vorlage/` | Beispielprojekt „Wie man Brot backt“ – Ausgangspunkt für eigene Projekte (`neu.py`) |
 | `deploy/` | Caddyfile mit Basic Auth, Kopfzeilen und Messprotokoll, Anleitung |
@@ -73,7 +77,7 @@ Webseite → Passwortschutz und Ausrollen → Auswertung.
 
 - Passwort-Hashes, API-Schlüssel und Impressumsangaben kommen nur aus Umgebungsvariablen; `pruefe.py` meldet alles,
   was in Projektdateien nach einem Geheimnis aussieht.
-- Eigene Stimmaufnahmen (`aufnahmen/`) und alles Erzeugte (`ausgabe/`) sind von Git ausgeschlossen.
+- Eigene Stimm- und Kameraaufnahmen (`aufnahmen/`, `takes/`, `montage.*`) und alles Erzeugte (`ausgabe/`) sind von Git ausgeschlossen.
 - Datenschutzhinweis und Impressum sind Vorlagen, die genau beschreiben, was Caddyfile und Player tun – keine
   Rechtsberatung. Wer etwas am Messverfahren ändert, ändert auch den Text.
 
